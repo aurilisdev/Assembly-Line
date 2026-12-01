@@ -28,28 +28,24 @@ public class TileDetector extends GenericTile {
 	addComponent(new ComponentTickable(this).tickServer(this::tickServer));
     }
 
+    /**
+     * Powers a redstone signal while the belt in front carries cargo, or an item
+     * lies in front of the detector.
+     */
     public void tickServer(Level level, ComponentTickable component) {
-	BlockPos relative = worldPosition.relative(getFacing());
-	if (level.getBlockEntity(relative) instanceof GenericTileConveyorBelt belt) {
-
-	    boolean powered = !belt.getItemOnBelt().isEmpty();
-	    if (isPowered == powered)
-		return;
-
-	    isPowered = powered;
-	    level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+	BlockPos front = worldPosition.relative(getFacing());
+	boolean powered;
+	if (level.getBlockEntity(front) instanceof GenericTileConveyorBelt belt) {
+	    powered = belt.hasCargo();
+	} else if (component.getTicks() % 4 == 0) {
+	    powered = !level.getEntities(EntityType.ITEM, new AABB(front), entity -> !entity.getItem().isEmpty())
+		    .isEmpty();
+	} else {
 	    return;
 	}
 
-	if (component.getTicks() % 4 != 0)
-	    return;
-
-	boolean powered = !level.getEntities(EntityType.ITEM, new AABB(relative), entity -> !entity.getItem().isEmpty())
-		.isEmpty();
-
 	if (isPowered == powered)
 	    return;
-
 	isPowered = powered;
 	level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
     }
