@@ -1,6 +1,6 @@
 package assemblyline.common.tile;
 
-import java.util.HashSet;
+import javax.annotation.Nullable;
 
 import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineBlocks;
@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -25,6 +26,8 @@ import voltaic.prefab.tile.components.type.ComponentTickable;
 public class TileCrate extends GenericTile {
 
     public final int size;
+    @Nullable
+    private Item currentItemType = null;
 
     public TileCrate(BlockPos worldPosition, BlockState blockState) {
 	super(AssemblyLineTiles.TILE_CRATE.get(), worldPosition, blockState);
@@ -43,34 +46,47 @@ public class TileCrate extends GenericTile {
 
 	this.size = size;
 
+	Integer[] allSlots = new Integer[size];
+	for (int i = 0; i < size; i++) {
+	    allSlots[i] = i;
+	}
+
 	addComponent(new ComponentInventory(this, ComponentInventory.InventoryBuilder.newInv().forceSize(this.size))
-		.getSlots(this::getSlotsForFace).valid(this::isItemValidForSlot).setSlotsForAllDirections(0));
+		.valid(this::isItemValidForSlot).setSlotsForAllDirections(allSlots));
 	addComponent(new ComponentTickable(this));
     }
 
-    public HashSet<Integer> getSlotsForFace(Direction side) {
-	HashSet<Integer> set = new HashSet<>();
-	for (int i = 0; i < this.<ComponentInventory>requireComponent(IComponentType.Inventory)
-		.getContainerSize(); i++) {
-	    set.add(i);
+    @Override
+    public void onLoad() {
+	super.onLoad();
+	updateCurrentItemType(requireComponent(IComponentType.Inventory));
+    }
+
+    @Override
+    public void onInventoryChange(ComponentInventory inv, int slot) {
+	super.onInventoryChange(inv, slot);
+	updateCurrentItemType(inv);
+    }
+
+    private void updateCurrentItemType(ComponentInventory inv) {
+	currentItemType = null;
+	for (int i = 0; i < inv.getContainerSize(); i++) {
+	    ItemStack s = inv.getItem(i);
+	    if (!s.isEmpty()) {
+		currentItemType = s.getItem();
+		break;
+	    }
 	}
-	return set;
     }
 
     public boolean isItemValidForSlot(int index, ItemStack stack, ComponentInventory inv) {
 	if (stack.isEmpty()) {
 	    return true;
 	}
-	for (int i = 0; i < inv.getContainerSize(); i++) {
-	    ItemStack s = inv.getItem(i);
-	    if (s.isEmpty()) {
-		continue;
-	    }
-	    if (stack.getItem() != s.getItem()) {
-		return false;
-	    }
+	if (currentItemType == null) {
+	    return true;
 	}
-	return true;
+	return stack.getItem() == currentItemType;
     }
 
     public int getCount() {
