@@ -13,23 +13,28 @@ import voltaic.prefab.inventory.container.types.GenericContainerBlockEntity;
 public class ContainerSorterBelt extends GenericContainerBlockEntity<TileSorterBelt> {
 
     public ContainerSorterBelt(int id, Inventory playerinv) {
-	this(id, playerinv, new SimpleContainer(19), new SimpleContainerData(5));
+	this(id, playerinv, new SimpleContainer(TileSorterBelt.FILTER_COUNT + TileSorterBelt.CARGO_CAPACITY),
+		new SimpleContainerData(5));
     }
 
     public ContainerSorterBelt(int id, Inventory playerinv, Container inventory, ContainerData inventorydata) {
 	super(AssemblyLineMenuTypes.CONTAINER_SORTERBELT.get(), id, playerinv, inventory, inventorydata);
     }
 
+    /**
+     * Two 3x3 filter panes. They sit at inventory indices 1..18 (slot 0 is cargo),
+     * which keeps old saves valid.
+     */
     @Override
     public void addInventorySlots(Container inv, Inventory playerinv) {
-	for (int i = 0; i < 3; ++i) {
-	    for (int j = 0; j < 3; ++j) {
-		addSlot(new SlotGeneric(inv, nextIndex() + 1, 8 + j * 18, 17 + i * 18));
-	    }
-	}
-	for (int i = 0; i < 3; ++i) {
-	    for (int j = 0; j < 3; ++j) {
-		addSlot(new SlotGeneric(inv, nextIndex() + 1, 18 * 3 + 62 + j * 18, 17 + i * 18));
+	addFilterPane(inv, 8);
+	addFilterPane(inv, 18 * 3 + 62);
+    }
+
+    private void addFilterPane(Container inv, int x) {
+	for (int row = 0; row < 3; ++row) {
+	    for (int column = 0; column < 3; ++column) {
+		addSlot(new SlotGeneric(inv, nextIndex() + 1, x + column * 18, 17 + row * 18));
 	    }
 	}
     }

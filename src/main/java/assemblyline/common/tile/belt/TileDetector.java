@@ -1,7 +1,5 @@
 package assemblyline.common.tile.belt;
 
-import java.util.List;
-
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import assemblyline.registers.AssemblyLineTiles;
 import net.minecraft.core.BlockPos;
@@ -10,63 +8,42 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.type.ComponentTickable;
-import voltaic.prefab.utilities.object.CachedTileOutput;
 
 public class TileDetector extends GenericTile {
 
     public boolean isPowered = false;
-
-    private CachedTileOutput beltCache;
 
     public TileDetector(BlockPos worldPosition, BlockState blockState) {
 	super(AssemblyLineTiles.TILE_DETECTOR.get(), worldPosition, blockState);
 	addComponent(new ComponentTickable(this).tickServer(this::tickServer));
     }
 
+    /**
+     * Powers a redstone signal while the belt in front carries cargo, or an item
+     * lies in front of the detector.
+     */
     public void tickServer(ComponentTickable component) {
-
-	if (beltCache == null) {
-	    beltCache = new CachedTileOutput(getLevel(), getBlockPos().relative(getFacing()));
-	}
-
-	if (component.getTicks() % 10 == 0 && !(beltCache.getSafe() instanceof GenericTileConveyorBelt)) {
-	    beltCache.update(getBlockPos().relative(getFacing()));
-	}
-
-	if (beltCache.getSafe() instanceof GenericTileConveyorBelt belt) {
-
-	    if (belt.getItemOnBelt().isEmpty() && isPowered) {
-		isPowered = false;
-		level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-	    }
-	    if (!belt.getItemOnBelt().isEmpty() && !isPowered) {
-		isPowered = true;
-		level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-	    }
-
+	BlockPos front = worldPosition.relative(getFacing());
+	boolean powered;
+	if (level.getBlockEntity(front) instanceof GenericTileConveyorBelt belt) {
+	    powered = belt.hasCargo();
 	} else if (component.getTicks() % 4 == 0) {
-
-	    BlockPos relative = worldPosition.relative(getFacing());
-
-	    List<ItemEntity> entities = level.getEntities(EntityType.ITEM, new AABB(relative),
-		    entity -> entity != null && !entity.getItem().isEmpty());
-	    if (!entities.isEmpty()) {
-		if (!isPowered) {
-		    isPowered = true;
-		    level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-		}
-	    } else if (isPowered) {
-		isPowered = false;
-		level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-	    }
+	    powered = !level.getEntities(EntityType.ITEM, new AABB(front), entity -> !entity.getItem().isEmpty())
+		    .isEmpty();
+	} else {
+	    return;
 	}
+
+	if (isPowered == powered)
+	    return;
+	isPowered = powered;
+	level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
     }
 
     @Override

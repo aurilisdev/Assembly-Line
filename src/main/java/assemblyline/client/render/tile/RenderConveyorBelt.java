@@ -1,5 +1,7 @@
 package assemblyline.client.render.tile;
 
+import static assemblyline.common.tile.belt.utils.GenericTileConveyorBelt.CARGO_SCALE;
+
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,19 +14,25 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import voltaic.client.render.AbstractTileRenderer;
-import voltaic.prefab.tile.components.IComponentType;
-import voltaic.prefab.tile.components.type.ComponentInventory;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
+
+    /**
+     * The tread of a ramp is about a model pixel higher at its low end than a flat
+     * tread.
+     */
+    private static final float FLAT_TREAD_HEIGHT = 5.0F / 16;
+    private static final float RAMP_TREAD_HEIGHT = 6.0F / 16;
 
     public RenderConveyorBelt(BlockEntityRendererProvider.Context context) {
 	super(context);
@@ -33,307 +41,135 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     @Override
     public void render(TileConveyorBelt tile, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn) {
+	Level level = tile.getLevel();
+	if (level == null)
+	    return;
 
-	matrixStackIn.pushPose();
+	renderCargo(tile, level, partialTicks, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
+	renderTread(tile, level, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
+	if (tile.isPusher.getValue() || tile.isPuller.getValue())
+	    renderManipulators(tile, level, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
+    }
 
-	ComponentInventory inv = tile.getComponent(IComponentType.Inventory);
+    private void renderCargo(TileConveyorBelt tile, Level level, float partialTicks, PoseStack pose,
+	    MultiBufferSource buffer, int light, int overlay) {
+	for (int cargo = 0; cargo < GenericTileConveyorBelt.CARGO_CAPACITY; cargo++) {
+	    ItemStack stack = tile.getItemOnBelt(cargo);
+	    if (stack.isEmpty())
+		continue;
+	    pose.pushPose();
+	    poseBeltItem(pose, tile.getRenderItemLocation(cargo, partialTicks), stack.getItem() instanceof BlockItem,
+		    tile.getConveyorType(), tile.getRenderItemDirection(cargo));
+	    minecraft().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light, overlay, pose, buffer,
+		    level, 0);
+	    pose.popPose();
+	}
+    }
 
-	ItemStack stack = inv.getItem(0);
-
-	Vector3f move;
-
+    private void renderTread(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer, int light,
+	    int overlay) {
 	ConveyorType type = tile.getConveyorType();
-
-	matrixStackIn.pushPose();
-
-	if (!stack.isEmpty()) {
-
-	    Vector3f itemVec = tile.getLocalItemLocationVector();
-
-	    move = tile.getDirectionVector();
-
-	    Direction direct = tile.getFacing().getOpposite();
-
-	    if (type != ConveyorType.HORIZONTAL) {
-
-		move = move.add(0, type == ConveyorType.SLOPED_DOWN ? -1 : 1, 0);
-
-	    }
-
-	    move.mul(partialTicks / 16.0f); // Must add tile speed later aka multiply by properties.conveyorClass.speed
-
-	    if (tile.running.getValue()) {
-
-		itemVec = itemVec.add(move);
-
-	    }
-
-	    boolean blockItem = stack.getItem() instanceof BlockItem;
-
-	    switch (type) {
-
-	    case HORIZONTAL:
-
-		matrixStackIn.translate(itemVec.x(), itemVec.y() + (blockItem ? 0.167 : 0.05f / 16.0f) + move.y(),
-			itemVec.z());
-
-		matrixStackIn.scale(0.35f, 0.35f, 0.35f);
-
-		matrixStackIn.translate(0, 5.0f / (16.0f * 0.35f), 0);
-
-		if (!blockItem) {
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
-		}
-
-		break;
-
-	    case SLOPED_DOWN:
-
-		matrixStackIn.translate(itemVec.x(), itemVec.y() + (blockItem ? 0.167 : 1.0f / 16.0f), itemVec.z());
-
-		matrixStackIn.scale(0.35f, 0.35f, 0.35f);
-
-		if (!blockItem) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
-		    // matrixStackIn.mulPose(Vector3f.XN.rotationDegrees(90));
-
-		}
-
-		int rotate = -45;
-
-		if (direct == Direction.NORTH) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(180, MathUtils.YP));
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(rotate, MathUtils.XN));
-		    if (!blockItem) {
-			matrixStackIn.translate(0, 0, -0.3);
-		    }
-		} else if (direct == Direction.EAST) {
-		    if (blockItem) {
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.YP));
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-rotate, MathUtils.XP));
-		    } else {
-			matrixStackIn.translate(0, -0.4, 0.4);
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(45, MathUtils.YP));
-		    }
-		} else if (direct == Direction.WEST) {
-		    if (blockItem) {
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-90, MathUtils.YP));
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(rotate, MathUtils.XN));
-		    } else {
-			matrixStackIn.translate(0, -0.3, 0.5);
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-45, MathUtils.YP));
-		    }
-
-		} else if (direct == Direction.SOUTH) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-rotate, MathUtils.XP));
-		    if (!blockItem) {
-			matrixStackIn.translate(0, 0, 0.4);
-		    }
-		}
-
-		matrixStackIn.translate(0, 2.0f / (16.0f * 0.35f), 0);
-
-		break;
-
-	    case SLOPED_UP:
-
-		matrixStackIn.translate(itemVec.x(), itemVec.y() + (blockItem ? 0.4 : 7.0f / 16.0f), itemVec.z());
-
-		matrixStackIn.scale(0.35f, 0.35f, 0.35f);
-
-		if (!blockItem) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
-		    // matrixStackIn.mulPose(Vector3f.XN.rotationDegrees(90));
-
-		}
-
-		rotate = 45;
-
-		if (direct == Direction.NORTH) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(180, MathUtils.YP));
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(rotate, MathUtils.XN));
-		    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(180));
-		    if (!blockItem) {
-			matrixStackIn.translate(0, 0, -0.2);
-		    }
-		} else if (direct == Direction.EAST) {
-		    if (blockItem) {
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.YP));
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-rotate, MathUtils.XP));
-		    } else {
-			matrixStackIn.translate(0, -0.9, 0.3);
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-45, MathUtils.YP));
-		    }
-		} else if (direct == Direction.WEST) {
-
-		    if (blockItem) {
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-90, MathUtils.YP));
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(rotate, MathUtils.XN));
-		    } else {
-			matrixStackIn.translate(0, -1, 0.4);
-			matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(45, MathUtils.YP));
-		    }
-
-		} else if (direct == Direction.SOUTH) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-rotate, MathUtils.XP));
-		    if (!blockItem) {
-			matrixStackIn.translate(0, 0, 0.2);
-		    }
-		}
-
-		// matrixStackIn.mulPose(direct == Direction.NORTH ?
-		// Vector3f.XN.rotationDegrees(rotate) : direct == Direction.SOUTH ?
-		// Vector3f.XP.rotationDegrees(-rotate) : direct == Direction.WEST ?
-		// Vector3f.XN.rotationDegrees(rotate) :
-		// Vector3f.XP.rotationDegrees(-rotate));
-
-		matrixStackIn.translate(0, 5.0f / (16.0f * 0.35f), 0);
-
-		break;
-
-	    case VERTICAL:
-
-		matrixStackIn.translate(0.5, itemVec.y() + (blockItem ? 0.167 : 5.0f / 16.0f) + 5.0f / 16.0f, 0.5);
-
-		matrixStackIn.scale(0.35f, 0.35f, 0.35f);
-
-		if (!blockItem) {
-
-		    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
-		    // matrixStackIn.mulPose(Vector3f.XN.rotationDegrees(90));
-
-		}
-
-		break;
-
-	    default:
-
-		break;
-
-	    }
-
-	    minecraft().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, combinedLightIn,
-		    combinedOverlayIn, matrixStackIn, bufferIn, tile.getLevel(), 0);
-	}
-
-	matrixStackIn.popPose();
-
-	matrixStackIn.pushPose();
-
-	matrixStackIn.translate(0, 1 / 16.0, 0);
-
-	RenderingUtils.prepareRotationalTileModel(tile, matrixStackIn);
-
+	pose.pushPose();
+	pose.translate(0, 1 / 16.0, 0);
+	RenderingUtils.prepareRotationalTileModel(tile, pose);
 	if (type == ConveyorType.SLOPED_DOWN) {
-
-	    matrixStackIn.translate(0, -1, 0);
-
-	    matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
-	    // matrixStackIn.mulPose(new Quaternion(0, 180, 0, true));
-
+	    // The down ramp reuses the up ramp model, turned around.
+	    pose.translate(0, -1, 0);
+	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
 	}
-	ResourceLocation location = switch (type) {
+	RenderingUtils.renderModel(getModel(treadModel(tile, level, type, tile.isTreadMoving())), tile, RenderType.solid(),
+		pose, buffer, light, overlay);
+	pose.popPose();
+    }
 
-	case SLOPED_DOWN -> tile.running.getValue() ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
+    private static ResourceLocation treadModel(TileConveyorBelt tile, Level level, ConveyorType type,
+	    boolean moving) {
+	return switch (type) {
+	case SLOPED_DOWN -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
 		: AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWN;
-	case SLOPED_UP -> tile.running.getValue() ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORUPANIMATED
+	case SLOPED_UP -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORUPANIMATED
 		: AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORUP;
-	case VERTICAL -> {
-
-	    if (tile.getLevel().getBlockEntity(tile.getBlockPos().below()) instanceof GenericTileConveyorBelt belt
-		    && belt.getConveyorType() == ConveyorType.VERTICAL) {
-		if (!(tile.getLevel().getBlockEntity(tile.getBlockPos().above()) instanceof GenericTileConveyorBelt)) {
-		    yield tile.running.getValue() ? AssemblyLineClientRegister.MODEL_ELEVATORRUNNINGBUTLAST
-			    : AssemblyLineClientRegister.MODEL_ELEVATORBUTLAST;
-
-		}
-		yield tile.running.getValue() ? AssemblyLineClientRegister.MODEL_ELEVATORRUNNING
-			: AssemblyLineClientRegister.MODEL_ELEVATOR;
-
-	    } else if (!(tile.getLevel()
-		    .getBlockEntity(tile.getBlockPos().above()) instanceof GenericTileConveyorBelt)) {
-		yield tile.running.getValue() ? AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMRUNNINGBUTLAST
-			: AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMBUTLAST;
-
-	    }
-	    yield tile.running.getValue() ? AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMRUNNING
-		    : AssemblyLineClientRegister.MODEL_ELEVATORBOTTOM;
-
-	}
-	default -> tile.running.getValue() ? AssemblyLineClientRegister.MODEL_CONVEYORANIMATED
-		: AssemblyLineClientRegister.MODEL_CONVEYOR;
+	case VERTICAL -> liftModel(tile, level, moving);
+	default ->
+	    moving ? AssemblyLineClientRegister.MODEL_CONVEYORANIMATED : AssemblyLineClientRegister.MODEL_CONVEYOR;
 	};
+    }
 
-	RenderingUtils.renderModel(getModel(location), tile, RenderType.solid(), matrixStackIn, bufferIn,
-		combinedLightIn, combinedOverlayIn);
+    /** Lift segments look different at the bottom, in the middle and at the top. */
+    private static ResourceLocation liftModel(TileConveyorBelt tile, Level level, boolean moving) {
+	BlockPos pos = tile.getBlockPos();
+	boolean hasLiftBelow = level.getBlockEntity(pos.below()) instanceof GenericTileConveyorBelt belt
+		&& belt.getConveyorType() == ConveyorType.VERTICAL;
+	boolean isLast = !(level.getBlockEntity(pos.above()) instanceof GenericTileConveyorBelt);
+	if (hasLiftBelow) {
+	    if (isLast)
+		return moving ? AssemblyLineClientRegister.MODEL_ELEVATORRUNNINGBUTLAST
+			: AssemblyLineClientRegister.MODEL_ELEVATORBUTLAST;
+	    return moving ? AssemblyLineClientRegister.MODEL_ELEVATORRUNNING
+		    : AssemblyLineClientRegister.MODEL_ELEVATOR;
+	}
+	if (isLast)
+	    return moving ? AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMRUNNINGBUTLAST
+		    : AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMBUTLAST;
+	return moving ? AssemblyLineClientRegister.MODEL_ELEVATORBOTTOMRUNNING
+		: AssemblyLineClientRegister.MODEL_ELEVATORBOTTOM;
+    }
 
-	matrixStackIn.popPose();
-
-	move = tile.getDirectionVector();
-
+    /**
+     * The pusher sits where the belt feeds an inventory, the puller where it takes
+     * from one.
+     */
+    private void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
+	    int light, int overlay) {
+	ConveyorType type = tile.getConveyorType();
 	BakedModel model = getModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
 
 	if (tile.isPusher.getValue()) {
-
-	    BlockPos nextBlockPos = tile.getNextPos().subtract(tile.getBlockPos());
-
-	    matrixStackIn.pushPose();
-
-	    matrixStackIn.translate(0, 1 / 16.0, 0);
-
-	    if (type == ConveyorType.SLOPED_DOWN) {
-
-		matrixStackIn.translate(0, 0.4, 0);
-
-	    }
-
-	    matrixStackIn.translate(nextBlockPos.getX() - move.x(), nextBlockPos.getY() - move.y(),
-		    nextBlockPos.getZ() - move.z());
-
-	    RenderingUtils.prepareRotationalTileModel(tile, matrixStackIn);
-
-	    RenderingUtils.renderModel(model, tile, RenderType.solid(), matrixStackIn, bufferIn, combinedLightIn,
-		    combinedOverlayIn);
-
-	    matrixStackIn.popPose();
-
+	    Direction move = tile.getDirectionForNext();
+	    BlockPos nextPos = tile.getNextPos(level).subtract(tile.getBlockPos());
+	    pose.pushPose();
+	    pose.translate(0, 1 / 16.0, 0);
+	    if (type == ConveyorType.SLOPED_DOWN)
+		pose.translate(0, 0.4, 0);
+	    pose.translate(nextPos.getX() - move.getStepX(), nextPos.getY() - move.getStepY(),
+		    nextPos.getZ() - move.getStepZ());
+	    RenderingUtils.prepareRotationalTileModel(tile, pose);
+	    RenderingUtils.renderModel(model, tile, RenderType.solid(), pose, buffer, light, overlay);
+	    pose.popPose();
 	}
+
 	if (tile.isPuller.getValue()) {
-
-	    matrixStackIn.pushPose();
-
-	    matrixStackIn.translate(0, 1 / 16.0, 0);
-
-	    RenderingUtils.prepareRotationalTileModel(tile, matrixStackIn);
-
-	    if (type == ConveyorType.SLOPED_UP) {
-
-		matrixStackIn.translate(0, 0.4, 0);
-
-	    }
-
-	    matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
-	    // matrixStackIn.mulPose(new Quaternion(0, 180, 0, true));
-
-	    RenderingUtils.renderModel(model, tile, RenderType.solid(), matrixStackIn, bufferIn, combinedLightIn,
-		    combinedOverlayIn);
-
-	    matrixStackIn.popPose();
-
+	    pose.pushPose();
+	    pose.translate(0, 1 / 16.0, 0);
+	    RenderingUtils.prepareRotationalTileModel(tile, pose);
+	    if (type == ConveyorType.SLOPED_UP)
+		pose.translate(0, 0.4, 0);
+	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
+	    RenderingUtils.renderModel(model, tile, RenderType.solid(), pose, buffer, light, overlay);
+	    pose.popPose();
 	}
-
-	matrixStackIn.popPose();
-
     }
 
-    public int getInventorySize() {
-	return 1;
+    /**
+     * Positions and scales an item on the tread: anchor the contact point, tilt
+     * with the ramp, then lift the item along its normal. Block items stand on the
+     * belt; other items lie flat.
+     */
+    static void poseBeltItem(PoseStack pose, Vector3f position, boolean blockItem, ConveyorType type,
+	    Direction travel) {
+	boolean ramp = type == ConveyorType.SLOPED_UP || type == ConveyorType.SLOPED_DOWN;
+	pose.translate(position.x(), position.y() + (ramp ? RAMP_TREAD_HEIGHT : FLAT_TREAD_HEIGHT), position.z());
+	if (ramp) {
+	    int tilt = type == ConveyorType.SLOPED_UP ? 45 : -45;
+	    if (travel.getAxis() == Direction.Axis.X)
+		pose.mulPose(MathUtils.rotVectorQuaternionDeg(tilt * travel.getStepX(), MathUtils.ZP));
+	    else
+		pose.mulPose(MathUtils.rotVectorQuaternionDeg(-tilt * travel.getStepZ(), MathUtils.XP));
+	}
+	pose.translate(0, blockItem ? CARGO_SCALE / 2 : CARGO_SCALE / 32, 0);
+	pose.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
+	if (!blockItem)
+	    pose.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
     }
 
 }

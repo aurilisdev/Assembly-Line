@@ -1,7 +1,5 @@
 package assemblyline.common.tile.belt;
 
-import org.joml.Vector3f;
-
 import assemblyline.common.inventory.container.ContainerSorterBelt;
 import assemblyline.common.tile.belt.utils.ConveyorBeltProperties;
 import assemblyline.common.tile.belt.utils.ConveyorClass;
@@ -18,69 +16,42 @@ import voltaic.prefab.tile.components.type.ComponentInventory;
 
 public class TileSorterBelt extends GenericTileConveyorBelt {
 
+    public static final int FILTERS_PER_SIDE = 9;
+    public static final int FILTER_COUNT = 2 * FILTERS_PER_SIDE;
+
     public TileSorterBelt(BlockPos worldPosition, BlockState blockState) {
 	super(AssemblyLineTiles.TILE_SORTERBELT.get(), worldPosition, blockState,
-		ConveyorBeltProperties.builder(ConveyorClass.REGULAR).setNoPuller().setInvSize(19));
+		ConveyorBeltProperties.builder(ConveyorClass.REGULAR).setNoPuller().setInvSize(1 + FILTER_COUNT));
 	addComponent(new ComponentContainerProvider("sorterbelt", this)
-		.createMenu((id, player) -> new ContainerSorterBelt(id, player, getComponent(IComponentType.Inventory),
-			getCoordsArray())));
+		.createMenu((id, player) -> new ContainerSorterBelt(id, player,
+			getComponent(IComponentType.Inventory), getCoordsArray())));
     }
 
+    /**
+     * Cargo travels straight until it passes the middle of the sorter, then leaves
+     * through the side of the first filter that matches it (the left pane is
+     * checked first, so it wins for duplicate filters), or straight on if none
+     * match.
+     */
     @Override
-    public Direction getDirectionForNext() {
+    public Direction getDirectionForNext(int cargo) {
+	Direction forward = getDirectionForNext();
+	ItemStack onBelt = getItemOnBelt(cargo);
+	if (onBelt.isEmpty() || progressAlong(cargo, forward) < 0)
+	    return forward;
 
-	Direction superDirection = super.getDirectionForNext();
-
-	float stepX = superDirection.getStepX();
-	float stepZ = superDirection.getStepZ();
-
-	Vector3f localVector = getLocalItemLocationVector();
-
-	float absX = Math.abs(localVector.x());
-	float absZ = Math.abs(localVector.z());
-
-	boolean xIs = stepX != 0 && stepX < 0 ? absX <= 0.5F : absX >= 0.5F;
-	boolean zIs = stepZ != 0 && stepZ < 0 ? absZ <= 0.5F : absZ >= 0.5F;
-
-	if (xIs || zIs) {
-
-	    ComponentInventory inv = getComponent(IComponentType.Inventory);
-
-	    ItemStack onBelt = getItemOnBelt();
-
-	    boolean isLeft = false;
-	    boolean isRight = false;
-
-	    for (int i = 1; i < 10; i++) {
-		ItemStack comparator = inv.getItem(i);
-		if (ItemStack.isSameItemSameTags(comparator, onBelt)) {
-		    isLeft = true;
-		    break;
-		}
-	    }
-	    for (int i = 10; i < 19; i++) {
-		ItemStack comparator = inv.getItem(i);
-		if (ItemStack.isSameItemSameTags(comparator, onBelt)) {
-		    isRight = true;
-		    break;
-		}
-	    }
-
-	    if (isLeft) {
-
-		return superDirection.getCounterClockWise();
-
-	    } else if (isRight) {
-
-		return superDirection.getClockWise();
-
-	    } else {
-
-	    }
+	ComponentInventory inv = getComponent(IComponentType.Inventory);
+	for (int i = 1; i <= FILTER_COUNT; i++) {
+	    if (ItemStack.isSameItemSameTags(inv.getItem(i), onBelt))
+		return i <= FILTERS_PER_SIDE ? forward.getCounterClockWise() : forward.getClockWise();
 	}
+	return forward;
+    }
 
-	return superDirection;
-
+    /** Sorters centre cargo on the belt: the sorting opening is narrow. */
+    @Override
+    protected double maxLaneOffset() {
+	return 0;
     }
 
     @Override
@@ -88,9 +59,9 @@ public class TileSorterBelt extends GenericTileConveyorBelt {
 	return ConveyorType.HORIZONTAL;
     }
 
+    /** Sorters are always flat. */
     @Override
     public void cycleConveyorType() {
-
     }
 
 }
