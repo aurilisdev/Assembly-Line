@@ -5,6 +5,8 @@ import assemblyline.prefab.utils.AssemblyTextUtils;
 import assemblyline.registers.AssemblyLineItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.client.guidebook.utils.components.Chapter;
 import voltaic.client.guidebook.utils.components.Module;
@@ -19,6 +21,11 @@ public class ChapterConveyers extends Chapter {
 
     public ChapterConveyers(Module module) {
 	super(module);
+    }
+
+    // MC 1.21.4 removed Item#getDescription(); getName(ItemStack) is its successor.
+    private static MutableComponent boldItemName(Item item) {
+	return item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.BOLD);
     }
 
     @Override
@@ -58,9 +65,8 @@ public class ChapterConveyers extends Chapter {
 		AssemblyLine.rl("textures/screen/guidebook/conveyervertical.png")));
 
 	// Sorter Belt
-	pageData.add(new TextWrapperObject(
-		AssemblyLineItems.ITEM_SORTERBELT.get().getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(boldItemName(AssemblyLineItems.ITEM_SORTERBELT.get())).setCentered()
+		.setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		AssemblyLineItems.ITEM_SORTERBELT.get()));
 	pageData.add(new TextWrapperObject(AssemblyTextUtils.guidebook("chapter.conveyers.l4")).setIndentions(1)
@@ -73,9 +79,8 @@ public class ChapterConveyers extends Chapter {
 		AssemblyLine.rl("textures/screen/guidebook/sorterbelt3.png")));
 
 	// Detector
-	pageData.add(new TextWrapperObject(
-		AssemblyLineItems.ITEM_DETECTOR.get().getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(boldItemName(AssemblyLineItems.ITEM_DETECTOR.get())).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		AssemblyLineItems.ITEM_DETECTOR.get()));
 	pageData.add(new TextWrapperObject(AssemblyTextUtils.guidebook("chapter.conveyers.l5")).setIndentions(1)

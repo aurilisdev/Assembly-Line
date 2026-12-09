@@ -129,7 +129,9 @@ public class TileMobGrinder extends TileOutlineArea {
 
 		entity.setData(AssemblyLineAttachmentTypes.GRINDER_KILLED_MOB, getBlockPos());
 
-		entity.kill();
+		// 1.21.4: Entity.kill now takes a ServerLevel; the grinder simply removes the
+		// mob.
+		entity.discard();
 	    }
 	}
 

@@ -11,24 +11,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:iron_axe"
-    },
-    "C": {
-      "tag": "c:dusts/redstone"
-    },
-    "H": {
-      "item": "minecraft:iron_hoe"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "S": {
-      "item": "minecraft:shears"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "A": "minecraft:iron_axe",
+    "C": "#c:dusts/redstone",
+    "H": "minecraft:iron_hoe",
+    "P": "#c:ingots/iron",
+    "S": "minecraft:shears",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "PSP",

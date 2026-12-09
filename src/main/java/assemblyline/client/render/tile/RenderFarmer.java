@@ -6,8 +6,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import assemblyline.common.tile.TileFarmer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -30,7 +31,7 @@ public class RenderFarmer extends AbstractTileRenderer<TileFarmer> {
     public void render(TileFarmer entity, float ticks, PoseStack stack, MultiBufferSource source, int light,
 	    int overlay) {
 	AABB aabb = new AABB(MIN_X, MIN_Y, MIN_Z, MAX_X, MAX_Y, MAX_Z);
-	VertexConsumer builder = source.getBuffer(Sheets.translucentCullBlockSheet());
+	VertexConsumer builder = source.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
 	RenderingUtils.renderFluidBox(stack, Minecraft.getInstance(), builder, aabb, new FluidStack(Fluids.WATER, 1000),
 		light, overlay, RenderingUtils.ALL_FACES);
     }

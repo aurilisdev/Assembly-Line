@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": {
-      "tag": "c:ingots/copper"
-    },
-    "S": {
-      "tag": "c:ingots/iron"
-    },
-    "W": {
-      "tag": "minecraft:planks"
-    }
+    "M": "#c:ingots/copper",
+    "S": "#c:ingots/iron",
+    "W": "#minecraft:planks"
   },
   "pattern": [
     "SSS",

@@ -5,6 +5,8 @@ import assemblyline.prefab.utils.AssemblyTextUtils;
 import assemblyline.registers.AssemblyLineItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.client.guidebook.utils.components.Chapter;
 import voltaic.client.guidebook.utils.components.Module;
@@ -30,12 +32,17 @@ public class ChapterMachines extends Chapter {
 	return AssemblyTextUtils.guidebook("chapter.machines");
     }
 
+    // MC 1.21.4 removed Item#getDescription(); getName(ItemStack) is its successor.
+    private static MutableComponent boldItemName(Item item) {
+	return item.getName(new ItemStack(item)).copy().withStyle(ChatFormatting.BOLD);
+    }
+
     @Override
     public void addData() {
 
 	// Block Breaker
-	pageData.add(new TextWrapperObject(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE
-		.getValue(SubtypeAssemblyMachine.blockbreaker).getDescription().copy().withStyle(ChatFormatting.BOLD))
+	pageData.add(new TextWrapperObject(
+		boldItemName(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker)))
 		.setCentered());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 5, 32, 30, 30, 2.0F,
 		AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker)));
@@ -43,8 +50,8 @@ public class ChapterMachines extends Chapter {
 		.setSeparateStart().setIndentions(1));
 
 	// Block Placer
-	pageData.add(new TextWrapperObject(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE
-		.getValue(SubtypeAssemblyMachine.blockplacer).getDescription().copy().withStyle(ChatFormatting.BOLD))
+	pageData.add(new TextWrapperObject(
+		boldItemName(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer)))
 		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 5, 32, 30, 30, 2.0F,
 		AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer)));
@@ -52,17 +59,17 @@ public class ChapterMachines extends Chapter {
 		.setSeparateStart().setIndentions(1));
 
 	// Energized Rancher
-	pageData.add(
-		new TextWrapperObject(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		boldItemName(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher)))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 5, 32, 30, 30, 2.0F,
 		AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher)));
 	pageData.add(new TextWrapperObject(AssemblyTextUtils.guidebook("chapter.machines.energizedrancher"))
 		.setSeparateStart().setIndentions(1));
 
 	// Mob Grinder
-	pageData.add(new TextWrapperObject(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE
-		.getValue(SubtypeAssemblyMachine.mobgrinder).getDescription().copy().withStyle(ChatFormatting.BOLD))
+	pageData.add(new TextWrapperObject(
+		boldItemName(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder)))
 		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 5, 32, 30, 30, 2.0F,
 		AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder)));
@@ -70,9 +77,9 @@ public class ChapterMachines extends Chapter {
 		.setSeparateStart().setIndentions(1));
 
 	// Farmer
-	pageData.add(
-		new TextWrapperObject(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		boldItemName(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer)))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 5, 32, 30, 30, 2.0F,
 		AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer)));
 	pageData.add(new TextWrapperObject(AssemblyTextUtils.guidebook("chapter.machines.farmer1")).setSeparateStart()

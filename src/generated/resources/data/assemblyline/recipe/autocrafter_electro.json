@@ -8,24 +8,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:circuits/basic"
-    },
-    "C": {
-      "tag": "c:chests"
-    },
-    "G": {
-      "tag": "c:gears/steel"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    },
-    "T": {
-      "item": "minecraft:crafting_table"
-    },
-    "W": {
-      "item": "electrodynamics:wirecopper"
-    }
+    "B": "#c:circuits/basic",
+    "C": "#c:chests",
+    "G": "#c:gears/steel",
+    "P": "minecraft:piston",
+    "T": "minecraft:crafting_table",
+    "W": "electrodynamics:wirecopper"
   },
   "pattern": [
     "GBG",

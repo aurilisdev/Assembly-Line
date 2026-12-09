@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "E": {
-      "tag": "c:ender_pearls"
-    },
-    "I": {
-      "tag": "c:ingots/steel"
-    }
+    "C": "#c:circuits/basic",
+    "E": "#c:ender_pearls",
+    "I": "#c:ingots/steel"
   },
   "pattern": [
     "IEI",

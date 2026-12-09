@@ -14,48 +14,56 @@ import assemblyline.datagen.server.AssemblyLineBlockTagsProvider;
 import assemblyline.datagen.server.AssemblyLineLootTablesProvider;
 import assemblyline.datagen.server.recipe.AssemblyLineRecipeProvider;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import voltaic.datagen.utils.client.BaseLangKeyProvider;
 
-@EventBusSubscriber(modid = AssemblyLine.ID)
+/**
+ * MC 1.21.4 split datagen into GatherDataEvent.Client / GatherDataEvent.Server
+ * and replaced the Gradle "data" run with clientData / serverData. Split
+ * generation is supported but discouraged (two runs, two output folders), so
+ * Assembly Line - like Voltaic, Electrodynamics, Nuclear Science, Modular
+ * Forcefields and Ballistix - generates BOTH client assets and server data from
+ * one clientData run via GatherDataEvent.Client.
+ *
+ * Consequences of the split applied here: - event.includeClient() /
+ * event.includeServer() were removed; the run type alone decides what runs, so
+ * the two if-blocks collapsed into one. - event.getExistingFileHelper() was
+ * removed together with net.neoforged.neoforge.common.data.ExistingFileHelper;
+ * no helper is threaded in. - addProvider no longer takes a leading boolean
+ * "enabled" flag, and it hangs off the event rather than the DataGenerator. -
+ * the listener is registered on the client dist only, since it hangs off
+ * GatherDataEvent.Client.
+ */
+@EventBusSubscriber(modid = AssemblyLine.ID, value = Dist.CLIENT)
 public class DataGenerators {
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
+    public static void gatherData(GatherDataEvent.Client event) {
 
-	DataGenerator generator = event.getGenerator();
-
-	PackOutput output = generator.getPackOutput();
-
-	ExistingFileHelper helper = event.getExistingFileHelper();
+	PackOutput output = event.getGenerator().getPackOutput();
 
 	CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-	if (event.includeServer()) {
+	event.addProvider(new LootTableProvider(output, Collections.emptySet(),
+		List.of(new LootTableProvider.SubProviderEntry(AssemblyLineLootTablesProvider::new,
+			LootContextParamSets.BLOCK)),
+		lookupProvider));
+	event.addProvider(new AssemblyLineRecipeProvider(output, lookupProvider));
+	event.addProvider(new AssemblyLineAdvancementProvider(output, lookupProvider));
 
-	    generator.addProvider(true,
-		    new LootTableProvider(output, Collections.emptySet(),
-			    List.of(new LootTableProvider.SubProviderEntry(AssemblyLineLootTablesProvider::new,
-				    LootContextParamSets.BLOCK)),
-			    lookupProvider));
-	    generator.addProvider(true, new AssemblyLineRecipeProvider(output, lookupProvider));
-	    generator.addProvider(true, new AssemblyLineAdvancementProvider(output, lookupProvider));
-	    generator.addProvider(true, new AssemblyLineBlockTagsProvider(output, lookupProvider, helper));
+	event.addProvider(new AssemblyLineBlockTagsProvider(output, lookupProvider));
 
-	}
-	if (event.includeClient()) {
-	    generator.addProvider(true, new AssemblyLineBlockStateProvider(output, helper));
-	    generator.addProvider(true, new AssemblyLineItemModelsProvider(output, helper));
-	    generator.addProvider(true, new AssemblyLineLangKeyProvider(output, BaseLangKeyProvider.Locale.EN_US));
-	    generator.addProvider(true, new AssemblyLineSoundProvider(output, helper));
-	}
+	event.addProvider(new AssemblyLineBlockStateProvider(output));
+	event.addProvider(new AssemblyLineItemModelsProvider(output));
+	event.addProvider(new AssemblyLineLangKeyProvider(output, BaseLangKeyProvider.Locale.EN_US));
+	event.addProvider(new AssemblyLineSoundProvider(output));
+
     }
 
 }

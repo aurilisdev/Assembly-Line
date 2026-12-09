@@ -5,6 +5,7 @@ import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineItems;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -21,10 +22,10 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
     private static final NotCondition ELECTRO_NOT_LOADED = new NotCondition(ELECTRO_LOADED);
 
     @Override
-    public void addRecipes(RecipeOutput output) {
+    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.crate), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.crate), 1, registries)
 		//
 		.addPattern("IBI")
 		//
@@ -41,7 +42,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "crate_small", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.cratemedium), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.cratemedium), 1,
+			registries)
 		//
 		.addPattern("SCS")
 		//
@@ -52,7 +54,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "crate_medium", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.cratelarge), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.cratelarge), 1,
+			registries)
 		//
 		.addPattern("MCM")
 		//
@@ -102,14 +105,15 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 	 * .addConditions(ELECTRO_NOT_LOADED) // .complete(Electrodynamics.ID,
 	 * "upgrade_range_noelectro", output);
 	 */
-	addMachines(output);
+	addMachines(output, registries);
 
     }
 
-    public void addMachines(RecipeOutput output) {
+    public void addMachines(RecipeOutput output, HolderLookup.Provider registries) {
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.autocrafter), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.autocrafter), 1,
+			registries)
 		//
 		.addPattern("GBG")
 		//
@@ -134,7 +138,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "autocrafter_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.autocrafter), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.autocrafter), 1,
+			registries)
 		//
 		.addPattern("GBG")
 		//
@@ -158,7 +163,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(AssemblyLine.ID, "autocrafter_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_CONVEYORBELT.get(), 12)
+	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_CONVEYORBELT.get(), 12, registries)
 		//
 		.addPattern("SSS")
 		//
@@ -174,7 +179,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(AssemblyLine.ID, "conveyorbelt_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_CONVEYORBELT.get(), 12)
+	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_CONVEYORBELT.get(), 12, registries)
 		//
 		.addPattern("SSS")
 		//
@@ -191,7 +196,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "conveyorbelt_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker), 1,
+			registries)
 		//
 		.addPattern("CPC")
 		//
@@ -212,7 +218,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "blockbreaker_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockbreaker), 1,
+			registries)
 		//
 		.addPattern("CPC")
 		//
@@ -233,7 +240,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "blockbreaker_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer), 1,
+			registries)
 		//
 		.addPattern("CPC")
 		//
@@ -254,7 +262,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "blockplacer_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.blockplacer), 1,
+			registries)
 		//
 		.addPattern("CPC")
 		//
@@ -274,7 +283,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(AssemblyLine.ID, "blockplacer_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_DETECTOR.get(), 1)
+	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_DETECTOR.get(), 1, registries)
 		//
 		.addPattern("IEI")
 		//
@@ -292,7 +301,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(AssemblyLine.ID, "detector_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_DETECTOR.get(), 1)
+	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_DETECTOR.get(), 1, registries)
 		//
 		.addPattern("IEI")
 		//
@@ -311,7 +320,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "detector_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer), 1, registries)
 		//
 		.addPattern("PSP")
 		//
@@ -336,7 +345,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "farmer_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.farmer), 1, registries)
 		//
 		.addPattern("PSP")
 		//
@@ -361,7 +370,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "farmer_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder), 1,
+			registries)
 		//
 		.addPattern("PSP")
 		//
@@ -382,7 +392,8 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "mobgrinder_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.mobgrinder), 1,
+			registries)
 		//
 		.addPattern("PSP")
 		//
@@ -403,7 +414,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "mobgrinder_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher), 1, registries)
 		//
 		.addPattern("PSP")
 		//
@@ -424,7 +435,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(AssemblyLine.ID, "rancher_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher), 1)
+		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.rancher), 1, registries)
 		//
 		.addPattern("PSP")
 		//
@@ -444,7 +455,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(AssemblyLine.ID, "rancher_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_SORTERBELT.get(), 1)
+	ShapedCraftingRecipeBuilder.start(AssemblyLineItems.ITEM_SORTERBELT.get(), 1, registries)
 		//
 		.addPattern("WWW")
 		//

@@ -63,7 +63,7 @@ public class TileBlockBreaker extends TileOutlineArea {
 	currentWaitTime.setValue(100);
 
 	Direction facing = getFacing();
-	BlockPos block = worldPosition.offset(facing.getOpposite().getNormal());
+	BlockPos block = worldPosition.relative(facing.getOpposite());
 	BlockState blockState = level.getBlockState(block);
 
 	works.setValue(!blockState.isAir() && blockState.getDestroySpeed(level, block) > 0);
@@ -99,7 +99,7 @@ public class TileBlockBreaker extends TileOutlineArea {
 	if (component.getTicks() % 200 == 0) {
 	    SoundAPI.playSound(AssemblyLineSounds.SOUND_BLOCKBREAKER.get(), SoundSource.BLOCKS, 0.5f, 1, worldPosition);
 	}
-	BlockPos offset = worldPosition.offset(getFacing().getOpposite().getNormal());
+	BlockPos offset = worldPosition.relative(getFacing().getOpposite());
 	Block block = level.getBlockState(offset).getBlock();
 	double d4 = level.random.nextDouble() * 1.2 + offset.getX() - 0.1;
 	double d5 = level.random.nextDouble() * 1.2 + offset.getY() - 0.1;

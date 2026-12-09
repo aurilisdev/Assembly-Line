@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -110,7 +109,7 @@ public class TileCrate extends GenericTile {
     }
 
     @Override
-    public ItemInteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
 	if (!player.isShiftKeyDown() && !player.getItemInHand(hand).isEmpty()) {
 
@@ -118,10 +117,10 @@ public class TileCrate extends GenericTile {
 		player.setItemInHand(hand, HopperBlockEntity.addItem(player.getInventory(),
 			requireComponent(IComponentType.Inventory), player.getItemInHand(hand), Direction.EAST));
 
-	    return ItemInteractionResult.CONSUME;
+	    return InteractionResult.CONSUME;
 	}
 
-	return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	return InteractionResult.PASS;
     }
 
     @Override

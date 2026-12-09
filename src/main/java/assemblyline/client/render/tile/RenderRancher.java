@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileRancher;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -31,8 +30,8 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 	}
 
 	// progress = Math.sin(progress ) * 50;
-	BakedModel ibakedmodel = Minecraft.getInstance().getModelManager()
-		.getModel(AssemblyLineClientRegister.MODEL_RANCHERLEFT);
+	BakedModel ibakedmodel = AssemblyLineClientRegister
+		.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERLEFT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
@@ -44,7 +43,7 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 		combinedOverlayIn);
 	matrixStackIn.popPose();
 
-	ibakedmodel = Minecraft.getInstance().getModelManager().getModel(AssemblyLineClientRegister.MODEL_RANCHERRIGHT);
+	ibakedmodel = AssemblyLineClientRegister.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERRIGHT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));

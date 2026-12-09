@@ -40,8 +40,8 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		    + (breaker.works.getValue() ? partialTicks : 0)) * 20;
 	}
 
-	BakedModel ibakedmodel = Minecraft.getInstance().getModelManager()
-		.getModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
+	BakedModel ibakedmodel = AssemblyLineClientRegister
+		.standaloneModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));

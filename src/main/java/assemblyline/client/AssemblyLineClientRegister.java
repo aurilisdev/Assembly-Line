@@ -18,7 +18,9 @@ import assemblyline.client.screen.ScreenRancher;
 import assemblyline.client.screen.ScreenSorterBelt;
 import assemblyline.registers.AssemblyLineMenuTypes;
 import assemblyline.registers.AssemblyLineTiles;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,76 +34,65 @@ import voltaic.client.guidebook.ScreenGuidebook;
 @EventBusSubscriber(modid = AssemblyLine.ID, value = { Dist.CLIENT })
 public class AssemblyLineClientRegister {
 
-    public static final ModelResourceLocation MODEL_CONVEYOR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbelt"));
-    public static final ModelResourceLocation MODEL_CONVEYORCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltclear"));
-    public static final ModelResourceLocation MODEL_CONVEYORRIGHTCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltrightclear"));
-    public static final ModelResourceLocation MODEL_CONVEYORLEFTCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltleftclear"));
-    public static final ModelResourceLocation MODEL_CONVEYORANIMATED = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltrunning"));
-    public static final ModelResourceLocation MODEL_CONVEYORANIMATEDCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltrunningclear"));
-    public static final ModelResourceLocation MODEL_CONVEYORANIMATEDRIGHTCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltrunningrightclear"));
-    public static final ModelResourceLocation MODEL_CONVEYORANIMATEDLEFTCLEAR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltrunningleftclear"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYOR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltsloped"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYORANIMATED = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltslopedrunning"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYORUP = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltslopedup"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYORUPANIMATED = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltslopeduprunning"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYORDOWN = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltslopeddown"));
-    public static final ModelResourceLocation MODEL_SLOPEDCONVEYORDOWNANIMATED = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/conveyorbeltslopeddownrunning"));
-    public static final ModelResourceLocation MODEL_MANIPULATORINPUT = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/manipulatorinput"));
-    public static final ModelResourceLocation MODEL_MANIPULATORINPUTRUNNING = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/manipulatorinputrunning"));
-    public static final ModelResourceLocation MODEL_MANIPULATOROUTPUT = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/manipulatoroutput"));
-    public static final ModelResourceLocation MODEL_MANIPULATOROUTPUTRUNNING = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/manipulatoroutputrunning"));
-    public static final ModelResourceLocation MODEL_ELEVATOR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbelt"));
-    public static final ModelResourceLocation MODEL_ELEVATORRUNNING = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltrunning"));
-    public static final ModelResourceLocation MODEL_ELEVATORBUTLAST = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltbutlast"));
-    public static final ModelResourceLocation MODEL_ELEVATORRUNNINGBUTLAST = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltrunningbutlast"));
-    public static final ModelResourceLocation MODEL_ELEVATORBOTTOM = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltbottom"));
-    public static final ModelResourceLocation MODEL_ELEVATORBOTTOMRUNNING = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltbottomrunning"));
-    public static final ModelResourceLocation MODEL_ELEVATORBOTTOMBUTLAST = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltbottombutlast"));
-    public static final ModelResourceLocation MODEL_ELEVATORBOTTOMRUNNINGBUTLAST = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/elevatorbeltbottomrunningbutlast"));
-    public static final ModelResourceLocation MODEL_MANIPULATOR = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/manipulator"));
+    public static final ResourceLocation MODEL_CONVEYOR = AssemblyLine.rl("block/conveyorbelt");
+    public static final ResourceLocation MODEL_CONVEYORCLEAR = AssemblyLine.rl("block/conveyorbeltclear");
+    public static final ResourceLocation MODEL_CONVEYORRIGHTCLEAR = AssemblyLine.rl("block/conveyorbeltrightclear");
+    public static final ResourceLocation MODEL_CONVEYORLEFTCLEAR = AssemblyLine.rl("block/conveyorbeltleftclear");
+    public static final ResourceLocation MODEL_CONVEYORANIMATED = AssemblyLine.rl("block/conveyorbeltrunning");
+    public static final ResourceLocation MODEL_CONVEYORANIMATEDCLEAR = AssemblyLine
+	    .rl("block/conveyorbeltrunningclear");
+    public static final ResourceLocation MODEL_CONVEYORANIMATEDRIGHTCLEAR = AssemblyLine
+	    .rl("block/conveyorbeltrunningrightclear");
+    public static final ResourceLocation MODEL_CONVEYORANIMATEDLEFTCLEAR = AssemblyLine
+	    .rl("block/conveyorbeltrunningleftclear");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYOR = AssemblyLine.rl("block/conveyorbeltsloped");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYORANIMATED = AssemblyLine
+	    .rl("block/conveyorbeltslopedrunning");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYORUP = AssemblyLine.rl("block/conveyorbeltslopedup");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYORUPANIMATED = AssemblyLine
+	    .rl("block/conveyorbeltslopeduprunning");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYORDOWN = AssemblyLine.rl("block/conveyorbeltslopeddown");
+    public static final ResourceLocation MODEL_SLOPEDCONVEYORDOWNANIMATED = AssemblyLine
+	    .rl("block/conveyorbeltslopeddownrunning");
+    public static final ResourceLocation MODEL_MANIPULATORINPUT = AssemblyLine.rl("block/manipulatorinput");
+    public static final ResourceLocation MODEL_MANIPULATORINPUTRUNNING = AssemblyLine
+	    .rl("block/manipulatorinputrunning");
+    public static final ResourceLocation MODEL_MANIPULATOROUTPUT = AssemblyLine.rl("block/manipulatoroutput");
+    public static final ResourceLocation MODEL_MANIPULATOROUTPUTRUNNING = AssemblyLine
+	    .rl("block/manipulatoroutputrunning");
+    public static final ResourceLocation MODEL_ELEVATOR = AssemblyLine.rl("block/elevatorbelt");
+    public static final ResourceLocation MODEL_ELEVATORRUNNING = AssemblyLine.rl("block/elevatorbeltrunning");
+    public static final ResourceLocation MODEL_ELEVATORBUTLAST = AssemblyLine.rl("block/elevatorbeltbutlast");
+    public static final ResourceLocation MODEL_ELEVATORRUNNINGBUTLAST = AssemblyLine
+	    .rl("block/elevatorbeltrunningbutlast");
+    public static final ResourceLocation MODEL_ELEVATORBOTTOM = AssemblyLine.rl("block/elevatorbeltbottom");
+    public static final ResourceLocation MODEL_ELEVATORBOTTOMRUNNING = AssemblyLine
+	    .rl("block/elevatorbeltbottomrunning");
+    public static final ResourceLocation MODEL_ELEVATORBOTTOMBUTLAST = AssemblyLine
+	    .rl("block/elevatorbeltbottombutlast");
+    public static final ResourceLocation MODEL_ELEVATORBOTTOMRUNNINGBUTLAST = AssemblyLine
+	    .rl("block/elevatorbeltbottomrunningbutlast");
+    public static final ResourceLocation MODEL_MANIPULATOR = AssemblyLine.rl("block/manipulator");
 
-    public static final ModelResourceLocation MODEL_SORTERBELT = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/sorterbelt"));
-    public static final ModelResourceLocation MODEL_SORTERBELT_RUNNING = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/sorterbeltrunning"));
+    public static final ResourceLocation MODEL_SORTERBELT = AssemblyLine.rl("block/sorterbelt");
+    public static final ResourceLocation MODEL_SORTERBELT_RUNNING = AssemblyLine.rl("block/sorterbeltrunning");
 
-    public static final ModelResourceLocation MODEL_BLOCKBREAKERWHEEL = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/blockbreakerwheel"));
-    public static final ModelResourceLocation MODEL_MOBGRINDERSIDEWHEEL = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/mobgrindersidewheel"));
-    public static final ModelResourceLocation MODEL_MOBGRINDERCENTERWHEEL = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/mobgrindercenterwheel"));
-    public static final ModelResourceLocation MODEL_RANCHERLEFT = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/rancherleft"));
-    public static final ModelResourceLocation MODEL_RANCHERRIGHT = ModelResourceLocation
-	    .standalone(AssemblyLine.rl("block/rancherright"));
+    public static final ResourceLocation MODEL_BLOCKBREAKERWHEEL = AssemblyLine.rl("block/blockbreakerwheel");
+    public static final ResourceLocation MODEL_MOBGRINDERSIDEWHEEL = AssemblyLine.rl("block/mobgrindersidewheel");
+    public static final ResourceLocation MODEL_MOBGRINDERCENTERWHEEL = AssemblyLine.rl("block/mobgrindercenterwheel");
+    public static final ResourceLocation MODEL_RANCHERLEFT = AssemblyLine.rl("block/rancherleft");
+    public static final ResourceLocation MODEL_RANCHERRIGHT = AssemblyLine.rl("block/rancherright");
+
+    /**
+     * 1.21.4 bakes every model registered through
+     * {@link ModelEvent.RegisterAdditional} as a standalone model keyed by its
+     * plain resource location, so the old
+     * {@code getModelManager().getModel(ModelResourceLocation.standalone(...))}
+     * lookup becomes this (same pattern as Ballistix).
+     */
+    public static BakedModel standaloneModel(ResourceLocation model) {
+	return Minecraft.getInstance().getModelManager().getStandaloneModel(model);
+    }
 
     public static void setup() {
 	AssemblyLineClientEvents.init();

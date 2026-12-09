@@ -4,13 +4,19 @@ import assemblyline.AssemblyLine;
 import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineBlocks;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.datagen.utils.client.BaseItemModelsProvider;
 
 public class AssemblyLineItemModelsProvider extends BaseItemModelsProvider {
 
-    public AssemblyLineItemModelsProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-	super(output, existingFileHelper, AssemblyLine.ID);
+    // 1.21.4: the ExistingFileHelper constructor parameter is gone along with the
+    // helper, and BaseModelProvider declares getName() abstract.
+    public AssemblyLineItemModelsProvider(PackOutput output) {
+	super(output, AssemblyLine.ID);
+    }
+
+    @Override
+    public String getName() {
+	return "Item Models: " + modID;
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileMobGrinder;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -31,8 +30,8 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
 	    progress = System.currentTimeMillis() % 150 / 150.0 * 360.0;
 	}
 
-	BakedModel ibakedmodel = Minecraft.getInstance().getModelManager()
-		.getModel(AssemblyLineClientRegister.MODEL_MOBGRINDERSIDEWHEEL);
+	BakedModel ibakedmodel = AssemblyLineClientRegister
+		.standaloneModel(AssemblyLineClientRegister.MODEL_MOBGRINDERSIDEWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(grinder, matrixStackIn);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
@@ -55,8 +54,8 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
 		combinedOverlayIn);
 	matrixStackIn.popPose();
 
-	ibakedmodel = Minecraft.getInstance().getModelManager()
-		.getModel(AssemblyLineClientRegister.MODEL_MOBGRINDERCENTERWHEEL);
+	ibakedmodel = AssemblyLineClientRegister
+		.standaloneModel(AssemblyLineClientRegister.MODEL_MOBGRINDERCENTERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(grinder, matrixStackIn);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));

@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": {
-      "item": "electrodynamics:motor"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
-    },
-    "W": {
-      "tag": "minecraft:planks"
-    }
+    "M": "electrodynamics:motor",
+    "S": "#c:ingots/steel",
+    "W": "#minecraft:planks"
   },
   "pattern": [
     "SSS",

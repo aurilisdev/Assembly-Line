@@ -28,49 +28,35 @@ public class AssemblyLineTiles {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileConveyorBelt>> TILE_BELT = BLOCK_ENTITY_TYPES
 	    .register("belt", () -> new BlockEntityType<>(TileConveyorBelt::new,
-		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_CONVEYORBELT.get()), null));
+		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_CONVEYORBELT.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileDetector>> TILE_DETECTOR = BLOCK_ENTITY_TYPES
 	    .register("detector", () -> new BlockEntityType<>(TileDetector::new,
-		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_DETECTOR.get()), null));
+		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_DETECTOR.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileSorterBelt>> TILE_SORTERBELT = BLOCK_ENTITY_TYPES
 	    .register("sorterbelt", () -> new BlockEntityType<>(TileSorterBelt::new,
-		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_SORTERBELT.get()), null));
+		    Sets.newHashSet(AssemblyLineBlocks.BLOCK_SORTERBELT.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileCrate>> TILE_CRATE = BLOCK_ENTITY_TYPES
 	    .register("crate",
 		    () -> new BlockEntityType<>(TileCrate::new,
 			    Sets.newHashSet(AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getSpecificValuesArray(
 				    new BlockMachine[0], SubtypeAssemblyMachine.crate,
-				    SubtypeAssemblyMachine.cratemedium, SubtypeAssemblyMachine.cratelarge)),
-			    null));
+				    SubtypeAssemblyMachine.cratemedium, SubtypeAssemblyMachine.cratelarge))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileAutocrafter>> TILE_AUTOCRAFTER = BLOCK_ENTITY_TYPES
-	    .register("autocrafter",
-		    () -> new BlockEntityType<>(TileAutocrafter::new, Sets.newHashSet(
-			    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.autocrafter)),
-			    null));
+	    .register("autocrafter", () -> new BlockEntityType<>(TileAutocrafter::new, Sets.newHashSet(
+		    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.autocrafter))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileBlockBreaker>> TILE_BLOCKBREAKER = BLOCK_ENTITY_TYPES
-	    .register("blockbreaker",
-		    () -> new BlockEntityType<>(TileBlockBreaker::new, Sets.newHashSet(
-			    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.blockbreaker)),
-			    null));
+	    .register("blockbreaker", () -> new BlockEntityType<>(TileBlockBreaker::new, Sets.newHashSet(
+		    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.blockbreaker))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileBlockPlacer>> TILE_BLOCKPLACER = BLOCK_ENTITY_TYPES
-	    .register("blockplacer",
-		    () -> new BlockEntityType<>(TileBlockPlacer::new, Sets.newHashSet(
-			    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.blockplacer)),
-			    null));
+	    .register("blockplacer", () -> new BlockEntityType<>(TileBlockPlacer::new, Sets.newHashSet(
+		    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.blockplacer))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileRancher>> TILE_RANCHER = BLOCK_ENTITY_TYPES
-	    .register("rancher",
-		    () -> new BlockEntityType<>(TileRancher::new, Sets.newHashSet(
-			    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.rancher)),
-			    null));
+	    .register("rancher", () -> new BlockEntityType<>(TileRancher::new, Sets
+		    .newHashSet(AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.rancher))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileMobGrinder>> TILE_MOBGRINDER = BLOCK_ENTITY_TYPES
-	    .register("mobgrinder",
-		    () -> new BlockEntityType<>(TileMobGrinder::new, Sets.newHashSet(
-			    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.mobgrinder)),
-			    null));
+	    .register("mobgrinder", () -> new BlockEntityType<>(TileMobGrinder::new, Sets.newHashSet(
+		    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.mobgrinder))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileFarmer>> TILE_FARMER = BLOCK_ENTITY_TYPES
-	    .register("farmer",
-		    () -> new BlockEntityType<>(TileFarmer::new,
-			    Sets.newHashSet(
-				    AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.farmer)),
-			    null));
+	    .register("farmer", () -> new BlockEntityType<>(TileFarmer::new, Sets
+		    .newHashSet(AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.farmer))));
 }

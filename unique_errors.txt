@@ -1,0 +1,100 @@
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:100: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:102: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:104: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:125: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:126: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:127: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:128: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:129: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:130: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:131: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:132: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:133: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:134: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:135: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:136: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:137: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:138: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:139: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:140: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:141: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:142: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:143: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:144: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:145: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:146: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:147: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:148: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:149: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:150: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:151: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:152: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:153: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:156: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:157: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:158: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:159: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:160: Fehler: Inkompatible Typen: ModelResourceLocation kann nicht in ResourceLocation konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:36: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:38: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:40: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:42: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:44: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:46: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:48: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:50: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:52: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:54: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:56: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:58: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:60: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:62: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:64: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:66: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:68: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:70: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:72: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:74: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:76: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:78: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:80: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:82: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:84: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:86: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:88: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:91: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:93: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:96: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\AssemblyLineClientRegister.java:98: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\event\levelstage\HandlerFarmerLines.java:52: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\event\levelstage\HandlerHarvesterLines.java:43: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterConveyers.java:62: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterConveyers.java:77: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterMachines.java:38: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterMachines.java:47: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterMachines.java:57: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterMachines.java:65: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\guidebook\chapters\ChapterMachines.java:75: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\client\render\tile\RenderFarmer.java:33: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\belt\TileDetector.java:11: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\belt\TileDetector.java:59: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileAutocrafter.java:100: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileAutocrafter.java:79: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileAutocrafter.java:82: Fehler: Inkompatible Typen: Optional<Ingredient> kann nicht in Ingredient konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileAutocrafter.java:84: Fehler: Inkompatible Typen: Optional<Ingredient> kann nicht in Ingredient konvertiert werden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileBlockBreaker.java:102: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileBlockBreaker.java:66: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileCrate.java:113: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileCrate.java:12: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileCrate.java:121: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileCrate.java:124: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\common\tile\TileMobGrinder.java:132: Fehler: Methode kill in Klasse Entity kann nicht auf die angegebenen Typen angewendet werden.
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineBlockStateProvider.java:12: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineBlockStateProvider.java:7: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineItemModelsProvider.java:12: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineItemModelsProvider.java:7: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineSoundProvider.java:10: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\client\AssemblyLineSoundProvider.java:6: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\DataGenerators.java:23: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\server\AssemblyLineBlockTagsProvider.java:12: Fehler: Symbol nicht gefunden
+C:\Users\Bruker\Desktop\Modding 1.21\Assembly-Line\src\main\java\assemblyline\datagen\server\AssemblyLineBlockTagsProvider.java:18: Fehler: Symbol nicht gefunden

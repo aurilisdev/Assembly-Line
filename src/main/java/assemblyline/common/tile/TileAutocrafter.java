@@ -1,24 +1,21 @@
 package assemblyline.common.tile;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import assemblyline.common.inventory.container.ContainerAutocrafter;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.registers.AssemblyLineTiles;
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.util.RecipeMatcher;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentContainerProvider;
@@ -57,62 +54,22 @@ public class TileAutocrafter extends GenericTile {
 	addComponent(new ComponentForgeEnergy(this));
     }
 
-    public static boolean shapedMatches(ComponentInventory inv, ShapedRecipe shaped) {
-	for (int i = 0; i <= 3 - shaped.getWidth(); ++i) {
-	    for (int j = 0; j <= 3 - shaped.getHeight(); ++j) {
-		if (TileAutocrafter.shapedMatches(inv, shaped, i, j, true)
-			|| TileAutocrafter.shapedMatches(inv, shaped, i, j, false)) {
-		    return true;
-		}
-	    }
+    // MC 1.21.4 port: the hand-rolled shaped/shapeless matchers were removed.
+    // ShapedRecipe.getIngredients() now returns List<Optional<Ingredient>> and
+    // ShapelessRecipe no longer exposes its ingredients at all, while
+    // RecipeManager.getAllRecipesFor was dropped outright. The vanilla matcher —
+    // RecipeManager.getRecipeFor(type, CraftingInput, level) — is the exact same
+    // machinery the crafting table uses (including mirrored shaped patterns), so
+    // feeding it the 3x3 input grid preserves the autocrafter's behaviour with a
+    // fraction of the code.
+
+    /** Builds the 3x3 CraftingInput from inventory slots 0-8 (the craft inputs). */
+    private static CraftingInput craftInput(ComponentInventory inventory) {
+	List<ItemStack> grid = new ArrayList<>(9);
+	for (int i = 0; i < 9; i++) {
+	    grid.add(inventory.getItem(i));
 	}
-
-	return false;
-    }
-
-    private static boolean shapedMatches(ComponentInventory inventory, ShapedRecipe shaped, int x, int y,
-	    boolean flag) {
-	for (int i = 0; i < 3; ++i) {
-	    for (int j = 0; j < 3; ++j) {
-		int k = i - x;
-		int l = j - y;
-		Ingredient ingredient = Ingredient.EMPTY;
-		if (k >= 0 && l >= 0 && k < shaped.getWidth() && l < shaped.getHeight()) {
-		    if (flag) {
-			ingredient = shaped.getIngredients().get(shaped.getWidth() - k - 1 + l * shaped.getWidth());
-		    } else {
-			ingredient = shaped.getIngredients().get(k + l * shaped.getWidth());
-		    }
-		}
-
-		if (!ingredient.test(inventory.getItem(i + j * 3))) {
-		    return false;
-		}
-	    }
-	}
-
-	return true;
-    }
-
-    public static boolean shapelessMatches(ComponentInventory inventory, ShapelessRecipe shaped) {
-	StackedContents stackedcontents = new StackedContents();
-	java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
-	boolean isSimple = shaped.getIngredients().stream().allMatch(Ingredient::isSimple);
-	int i = 0;
-
-	for (int j = 0; j < 9; ++j) {
-	    ItemStack itemstack = inventory.getItem(j);
-	    if (!itemstack.isEmpty()) {
-		++i;
-		if (isSimple) {
-		    stackedcontents.accountStack(itemstack, 1);
-		} else {
-		    inputs.add(itemstack);
-		}
-	    }
-	}
-	return i == shaped.getIngredients().size() && (isSimple ? stackedcontents.canCraft(shaped, (IntList) null)
-		: RecipeMatcher.findMatches(inputs, shaped.getIngredients()) != null);
+	return CraftingInput.of(3, 3, grid);
     }
 
     public void tickServer(Level level, ComponentTickable tick) {
@@ -132,23 +89,15 @@ public class TileAutocrafter extends GenericTile {
 		    if (server == null) {
 			return;
 		    }
-		    List<RecipeHolder<CraftingRecipe>> recipes = server.getRecipeManager()
-			    .getAllRecipesFor(RecipeType.CRAFTING);
+		    CraftingInput input = craftInput(inventory);
 		    ItemStack result = ItemStack.EMPTY;
 		    canContinue = false;
-		    for (RecipeHolder<CraftingRecipe> recipe : recipes) {
-			result = recipe.value().getResultItem(level.registryAccess());
-			if (recipe.value() instanceof ShapedRecipe shapedRecipe) {
-			    if (shapedMatches(inventory, shapedRecipe)) {
-				canContinue = true;
-				break;
-			    }
-			} else if (recipe.value() instanceof ShapelessRecipe shapelessRecipe) {
-			    if (shapelessMatches(inventory, shapelessRecipe)) {
-				canContinue = true;
-				break;
-			    }
-			}
+		    Optional<RecipeHolder<CraftingRecipe>> match = server.getRecipeManager()
+			    .getRecipeFor(RecipeType.CRAFTING, input, level);
+		    if (match.isPresent()) {
+			// getResultItem was removed in 1.21.4; assemble against the actual grid.
+			result = match.get().value().assemble(input, level.registryAccess());
+			canContinue = true;
 		    }
 		    if (canContinue) {
 			ItemStack currentItemStack = inventory.getItem(9);

@@ -14,9 +14,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -78,13 +78,13 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	    pose.translate(0, -1, 0);
 	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
 	}
-	RenderingUtils.renderModel(getModel(treadModel(tile, level, type, tile.isTreadMoving())), RenderType.solid(),
-		pose, buffer, light, overlay);
+	RenderingUtils.renderModel(
+		AssemblyLineClientRegister.standaloneModel(treadModel(tile, level, type, tile.isTreadMoving())),
+		RenderType.solid(), pose, buffer, light, overlay);
 	pose.popPose();
     }
 
-    private static ModelResourceLocation treadModel(TileConveyorBelt tile, Level level, ConveyorType type,
-	    boolean moving) {
+    private static ResourceLocation treadModel(TileConveyorBelt tile, Level level, ConveyorType type, boolean moving) {
 	return switch (type) {
 	case SLOPED_DOWN -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
 		: AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWN;
@@ -97,7 +97,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     /** Lift segments look different at the bottom, in the middle and at the top. */
-    private static ModelResourceLocation liftModel(TileConveyorBelt tile, Level level, boolean moving) {
+    private static ResourceLocation liftModel(TileConveyorBelt tile, Level level, boolean moving) {
 	BlockPos pos = tile.getBlockPos();
 	boolean hasLiftBelow = level.getBlockEntity(pos.below()) instanceof GenericTileConveyorBelt belt
 		&& belt.getConveyorType() == ConveyorType.VERTICAL;
@@ -123,7 +123,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     private void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
-	BakedModel model = getModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
+	BakedModel model = AssemblyLineClientRegister.standaloneModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
 
 	if (tile.isPusher.getValue()) {
 	    Direction move = tile.getDirectionForNext();

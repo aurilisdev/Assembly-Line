@@ -4,17 +4,24 @@ import assemblyline.AssemblyLine;
 import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineBlocks;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.datagen.utils.client.BaseBlockstateProvider;
 
 public class AssemblyLineBlockStateProvider extends BaseBlockstateProvider {
 
-    public AssemblyLineBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
-	super(output, exFileHelper, AssemblyLine.ID);
+    // 1.21.4: the ExistingFileHelper constructor parameter is gone along with the
+    // helper, BaseModelProvider declares getName() abstract, and the registration
+    // hook was renamed from registerStatesAndModels() to registerModels().
+    public AssemblyLineBlockStateProvider(PackOutput output) {
+	super(output, AssemblyLine.ID);
     }
 
     @Override
-    protected void registerStatesAndModels() {
+    public String getName() {
+	return "Block States: " + modID;
+    }
+
+    @Override
+    protected void registerModels() {
 
 	simpleColumnBlock(AssemblyLineBlocks.BLOCKS_ASSEMBLYMACHINES.getValue(SubtypeAssemblyMachine.crate),
 		blockLoc("crate"), blockLoc("cratetop"), true);

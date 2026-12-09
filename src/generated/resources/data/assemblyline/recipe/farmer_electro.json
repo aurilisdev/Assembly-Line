@@ -8,24 +8,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:iron_axe"
-    },
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "H": {
-      "item": "minecraft:iron_hoe"
-    },
-    "P": {
-      "tag": "c:plates/steel"
-    },
-    "S": {
-      "item": "minecraft:shears"
-    },
-    "W": {
-      "tag": "c:wires/insulated_copper"
-    }
+    "A": "minecraft:iron_axe",
+    "C": "#c:circuits/basic",
+    "H": "minecraft:iron_hoe",
+    "P": "#c:plates/steel",
+    "S": "minecraft:shears",
+    "W": "#c:wires/insulated_copper"
   },
   "pattern": [
     "PSP",

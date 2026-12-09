@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
@@ -49,7 +50,7 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
 		AABB box = lines.get(i).deflate(0.01);
 		float[] rgba = rgbaValues[i].colorFloatArr();
 
-		LevelRenderer.renderLineBox(stack, builder, box, rgba[0], rgba[1], rgba[2], rgba[3]);
+		ShapeRenderer.renderLineBox(stack, builder, box, rgba[0], rgba[1], rgba[2], rgba[3]);
 
 	    }
 	}

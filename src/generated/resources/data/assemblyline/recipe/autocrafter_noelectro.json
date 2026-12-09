@@ -11,24 +11,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:dusts/redstone"
-    },
-    "C": {
-      "tag": "c:chests"
-    },
-    "G": {
-      "tag": "c:ingots/iron"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    },
-    "T": {
-      "item": "minecraft:crafting_table"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "#c:dusts/redstone",
+    "C": "#c:chests",
+    "G": "#c:ingots/iron",
+    "P": "minecraft:piston",
+    "T": "minecraft:crafting_table",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "GBG",

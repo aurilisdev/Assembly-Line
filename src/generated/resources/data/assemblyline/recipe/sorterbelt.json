@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "assemblyline:conveyorbelt"
-    },
-    "H": {
-      "item": "minecraft:hopper"
-    },
-    "W": {
-      "tag": "minecraft:planks"
-    }
+    "C": "assemblyline:conveyorbelt",
+    "H": "minecraft:hopper",
+    "W": "#minecraft:planks"
   },
   "pattern": [
     "WWW",

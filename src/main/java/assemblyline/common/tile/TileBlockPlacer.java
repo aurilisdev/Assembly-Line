@@ -86,7 +86,7 @@ public class TileBlockPlacer extends TileOutlineArea {
 	}
 
 	Direction facing = getFacing();
-	BlockPos off = worldPosition.offset(facing.getOpposite().getNormal());
+	BlockPos off = worldPosition.relative(facing.getOpposite());
 	BlockState state = level.getBlockState(off);
 	electro.setJoulesStored(
 		electro.getJoulesStored() - AssemblyLineConfig.getInstance().BLOCKBREAKER_USAGE.getAsDouble());

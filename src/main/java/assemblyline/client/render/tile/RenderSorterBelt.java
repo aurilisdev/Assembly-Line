@@ -57,8 +57,9 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 	pose.translate(0, 1 / 16.0, 0);
 	RenderingUtils.prepareRotationalTileModel(tile, pose);
 	RenderingUtils.renderModel(
-		getModel(tile.isTreadMoving() ? AssemblyLineClientRegister.MODEL_SORTERBELT_RUNNING
-			: AssemblyLineClientRegister.MODEL_SORTERBELT),
+		AssemblyLineClientRegister
+			.standaloneModel(tile.isTreadMoving() ? AssemblyLineClientRegister.MODEL_SORTERBELT_RUNNING
+				: AssemblyLineClientRegister.MODEL_SORTERBELT),
 		RenderType.solid(), pose, buffer, light, overlay);
 	pose.popPose();
     }
