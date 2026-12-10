@@ -578,8 +578,8 @@ public class TileFarmer extends GenericTile {
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
-	prevXShift = compound.getInt("xPos");
-	prevZShift = compound.getInt("zPos");
+	prevXShift = compound.getIntOr("xPos", 0);
+	prevZShift = compound.getIntOr("zPos", 0);
     }
 
     @Override

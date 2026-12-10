@@ -79,6 +79,6 @@ public class TileDetector extends GenericTile {
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
-	isPowered = compound.getBoolean("powered");
+	isPowered = compound.getBooleanOr("powered", false);
     }
 }

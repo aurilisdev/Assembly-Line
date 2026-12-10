@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -27,7 +28,7 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 
     @Override
     public void render(@NotNull TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	renderCargo(tile, partialTicks, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
 	renderTread(tile, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
     }
@@ -52,7 +53,8 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 	}
     }
 
-    private void renderTread(TileSorterBelt tile, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+    private static void renderTread(TileSorterBelt tile, PoseStack pose, MultiBufferSource buffer, int light,
+	    int overlay) {
 	pose.pushPose();
 	pose.translate(0, 1 / 16.0, 0);
 	RenderingUtils.prepareRotationalTileModel(tile, pose);

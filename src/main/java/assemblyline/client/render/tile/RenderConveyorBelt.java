@@ -12,16 +12,17 @@ import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -41,7 +42,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 
     @Override
     public void render(TileConveyorBelt tile, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int combinedLightIn, int combinedOverlayIn) {
+	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	Level level = tile.getLevel();
 	if (level == null)
 	    return;
@@ -67,8 +68,8 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	}
     }
 
-    private void renderTread(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer, int light,
-	    int overlay) {
+    private static void renderTread(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
+	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
 	pose.pushPose();
 	pose.translate(0, 1 / 16.0, 0);
@@ -84,7 +85,8 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	pose.popPose();
     }
 
-    private static ResourceLocation treadModel(TileConveyorBelt tile, Level level, ConveyorType type, boolean moving) {
+    private static StandaloneModelKey<SimpleModelWrapper> treadModel(TileConveyorBelt tile, Level level,
+	    ConveyorType type, boolean moving) {
 	return switch (type) {
 	case SLOPED_DOWN -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
 		: AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWN;
@@ -97,7 +99,8 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     /** Lift segments look different at the bottom, in the middle and at the top. */
-    private static ResourceLocation liftModel(TileConveyorBelt tile, Level level, boolean moving) {
+    private static StandaloneModelKey<SimpleModelWrapper> liftModel(TileConveyorBelt tile, Level level,
+	    boolean moving) {
 	BlockPos pos = tile.getBlockPos();
 	boolean hasLiftBelow = level.getBlockEntity(pos.below()) instanceof GenericTileConveyorBelt belt
 		&& belt.getConveyorType() == ConveyorType.VERTICAL;
@@ -120,10 +123,11 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
      * The pusher sits where the belt feeds an inventory, the puller where it takes
      * from one.
      */
-    private void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
+    private static void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
-	BakedModel model = AssemblyLineClientRegister.standaloneModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
+	SimpleModelWrapper model = AssemblyLineClientRegister
+		.standaloneModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
 
 	if (tile.isPusher.getValue()) {
 	    Direction move = tile.getDirectionForNext();

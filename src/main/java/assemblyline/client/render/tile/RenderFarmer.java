@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.RenderingUtils;
@@ -29,7 +30,7 @@ public class RenderFarmer extends AbstractTileRenderer<TileFarmer> {
 
     @Override
     public void render(TileFarmer entity, float ticks, PoseStack stack, MultiBufferSource source, int light,
-	    int overlay) {
+	    int overlay, Vec3 cameraPos) {
 	AABB aabb = new AABB(MIN_X, MIN_Y, MIN_Z, MAX_X, MAX_Y, MAX_Z);
 	VertexConsumer builder = source.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
 	RenderingUtils.renderFluidBox(stack, Minecraft.getInstance(), builder, aabb, new FluidStack(Fluids.WATER, 1000),

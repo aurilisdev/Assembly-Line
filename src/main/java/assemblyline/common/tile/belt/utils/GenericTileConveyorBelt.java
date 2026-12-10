@@ -935,7 +935,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	boolean client = level != null && level.isClientSide;
 	Handoff[] before = level != null && client ? snapshotCargo(level) : null;
 	super.loadAdditional(compound, registries);
-	wait = compound.getInt("conveyorwait");
+	wait = compound.getIntOr("conveyorwait", 0);
 	if (level != null && before != null)
 	    reconcileAfterSync(level, before);
     }
@@ -945,8 +945,15 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
      * extend it with empty cargo slots.
      */
     private void padLegacyInventory(CompoundTag compound) {
-	CompoundTag inventory = compound.getCompound(PropertyManager.NBT_KEY).getCompound("machineinventory");
-	int size = inventory.getInt("size"), fullSize = properties.invSize + CARGO_CAPACITY - 1;
+	// 1.21.5: getCompound returns Optional, so a missing tag no longer yields an
+	// empty tag that
+	// quietly reads back as 0 — bail out instead, which is what the old chain
+	// effectively did.
+	CompoundTag inventory = compound.getCompound(PropertyManager.NBT_KEY)
+		.flatMap(tag -> tag.getCompound("machineinventory")).orElse(null);
+	if (inventory == null)
+	    return;
+	int size = inventory.getIntOr("size", 0), fullSize = properties.invSize + CARGO_CAPACITY - 1;
 	if (!inventory.contains("size") || size < properties.invSize || size >= fullSize)
 	    return;
 	for (int i = size; i < fullSize; i++)

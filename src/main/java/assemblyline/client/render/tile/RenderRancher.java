@@ -7,8 +7,9 @@ import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileRancher;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentElectrodynamic;
@@ -22,7 +23,7 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 
     @Override
     public void render(TileRancher rancher, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int combinedLightIn, int combinedOverlayIn) {
+	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	double progress = 0;
 	if (rancher.<ComponentElectrodynamic>requireComponent(IComponentType.Electrodynamic)
 		.getJoulesStored() >= AssemblyLineConfig.getInstance().RANCHER_USAGE.getAsDouble()) {
@@ -30,7 +31,7 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 	}
 
 	// progress = Math.sin(progress ) * 50;
-	BakedModel ibakedmodel = AssemblyLineClientRegister
+	SimpleModelWrapper ibakedmodel = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERLEFT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);

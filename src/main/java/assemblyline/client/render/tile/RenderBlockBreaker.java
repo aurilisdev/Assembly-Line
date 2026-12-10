@@ -9,13 +9,14 @@ import assemblyline.common.tile.TileBlockBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentTickable;
@@ -29,7 +30,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 
     @Override
     public void render(TileBlockBreaker breaker, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	Level level = breaker.getLevel();
 	if (level == null)
 	    return;
@@ -40,7 +41,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		    + (breaker.works.getValue() ? partialTicks : 0)) * 20;
 	}
 
-	BakedModel ibakedmodel = AssemblyLineClientRegister
+	SimpleModelWrapper ibakedmodel = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);
@@ -78,8 +79,11 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		pose, 1.0F);
 
 	matrixStackIn.translate(breaking.getStepX(), 0, breaking.getStepZ());
+	// 1.21.5: the NeoForge overload that took ModelData is gone — only the vanilla
+	// five-argument
+	// form remains, and the block state now carries what the crumbling pass needs.
 	Minecraft.getInstance().getBlockRenderer().renderBreakingTexture(state, offset, level, matrixStackIn,
-		vertexconsumer1, level.getModelData(offset));
+		vertexconsumer1);
 	// Minecraft.getInstance().renderBuffers().crumblingBufferSource().endBatch();
 	matrixStackIn.popPose();
     }
