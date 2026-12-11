@@ -11,8 +11,9 @@ import assemblyline.common.block.BlockConveyorBelt;
 import assemblyline.common.settings.AssemblyLineConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,6 +26,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -923,19 +927,32 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
     // loading
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.saveAdditional(compound, registries);
-	compound.putInt("conveyorwait", wait);
+    public void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	output.putInt("conveyorwait", wait);
     }
 
     @Override
-    public void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	padLegacyInventory(compound);
+    public void loadAdditional(ValueInput input) {
+	// 1.21.8 bridge: reconstruct the saved CompoundTag from the ValueInput (the
+	// flat root-key shape Volt's
+	// GenericTile stores via ValueOutputExtension.store), apply legacy inventory
+	// padding to it, then hand
+	// the padded tag to Volt's loader through a TagValueInput so the component
+	// layer still sees the full
+	// cargo slot count. ProblemReporter.DISCARDING drops decode diagnostics for
+	// this reconstruction only.
+	CompoundTag reconstructed = new CompoundTag();
+	for (String key : input.keySet()) {
+	    input.read(key, ExtraCodecs.NBT).ifPresent(tag -> reconstructed.put(key, tag));
+	}
+	padLegacyInventory(reconstructed);
+
 	Level level = this.level;
 	boolean client = level != null && level.isClientSide;
 	Handoff[] before = level != null && client ? snapshotCargo(level) : null;
-	super.loadAdditional(compound, registries);
-	wait = compound.getIntOr("conveyorwait", 0);
+	super.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, input.lookup(), reconstructed));
+	wait = input.getIntOr("conveyorwait", 0);
 	if (level != null && before != null)
 	    reconcileAfterSync(level, before);
     }

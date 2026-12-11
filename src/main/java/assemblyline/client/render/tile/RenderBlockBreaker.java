@@ -8,9 +8,9 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.TileBlockBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,7 +50,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, 2.5 / 16.0);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) -progress, 0, 0));
 	// matrixStackIn.mulPose(new Quaternion((float) -progress, 0, 0, true));
-	RenderingUtils.renderModel(ibakedmodel, RenderType.solid(), matrixStackIn, bufferIn, combinedLightIn,
+	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
 	matrixStackIn.popPose();
 
@@ -61,7 +61,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, -2.5 / 16.0);
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) progress, 0, 0));
 	// matrixStackIn.mulPose(new Quaternion((float) progress, 0, 0, true));
-	RenderingUtils.renderModel(ibakedmodel, RenderType.solid(), matrixStackIn, bufferIn, combinedLightIn,
+	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
 	matrixStackIn.popPose();
 

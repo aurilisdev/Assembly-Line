@@ -12,8 +12,6 @@ import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.registers.AssemblyLineTiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -38,6 +36,8 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.SpecialPlantable;
 import net.neoforged.neoforge.common.Tags;
@@ -569,17 +569,17 @@ public class TileFarmer extends GenericTile {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.saveAdditional(compound, registries);
-	compound.putInt("xPos", prevXShift);
-	compound.putInt("zPos", prevZShift);
+    protected void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	output.putInt("xPos", prevXShift);
+	output.putInt("zPos", prevZShift);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.loadAdditional(compound, registries);
-	prevXShift = compound.getIntOr("xPos", 0);
-	prevZShift = compound.getIntOr("zPos", 0);
+    protected void loadAdditional(ValueInput input) {
+	super.loadAdditional(input);
+	prevXShift = input.getIntOr("xPos", 0);
+	prevZShift = input.getIntOr("zPos", 0);
     }
 
     @Override

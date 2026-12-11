@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import voltaic.client.event.AbstractLevelStageHandler;
 
 public class HandlerHarvesterLines extends AbstractLevelStageHandler {
@@ -49,9 +48,16 @@ public class HandlerHarvesterLines extends AbstractLevelStageHandler {
 
     }
 
+    /*
+     * 1.21.8: RenderLevelStageEvent.Stage was removed, so the enum gate has nowhere
+     * to live. This handler used to filter on AFTER_TRIPWIRE_BLOCKS and is now
+     * invoked only from that stage's event subclass in
+     * AssemblyLineClientEvents.handleRenderAfterTripwireBlocks, so no per-handler
+     * state is needed here.
+     */
     @Override
-    public boolean shouldRender(RenderLevelStageEvent.Stage stage) {
-	return stage == RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS;
+    public boolean shouldRender() {
+	return true;
     }
 
     @Override

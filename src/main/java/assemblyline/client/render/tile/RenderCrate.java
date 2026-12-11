@@ -74,7 +74,9 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 	    matrixStackIn.scale(-scale, -scale, scale);
 	    Matrix4f matrix4f = matrixStackIn.last().pose();
 	    float f2 = -fontrenderer.width(displayNameIn) / 2.0f;
-	    fontrenderer.drawInBatch(displayNameIn, f2, 0, 0, false, matrix4f, bufferIn, DisplayMode.NORMAL, 0,
+	    // 1.21.8: the colour argument is ARGB and an alpha of 0 renders nothing, so the
+	    // label must be fully opaque to be visible.
+	    fontrenderer.drawInBatch(displayNameIn, f2, 0, 0xFFFFFFFF, false, matrix4f, bufferIn, DisplayMode.NORMAL, 0,
 		    combinedLightIn);
 	    matrixStackIn.popPose();
 

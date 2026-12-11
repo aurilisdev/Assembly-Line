@@ -9,8 +9,8 @@ import assemblyline.common.tile.belt.TileSorterBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -62,7 +62,7 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 		AssemblyLineClientRegister
 			.standaloneModel(tile.isTreadMoving() ? AssemblyLineClientRegister.MODEL_SORTERBELT_RUNNING
 				: AssemblyLineClientRegister.MODEL_SORTERBELT),
-		RenderType.solid(), pose, buffer, light, overlay);
+		ChunkSectionLayer.SOLID, pose, buffer, light, overlay);
 	pose.popPose();
     }
 

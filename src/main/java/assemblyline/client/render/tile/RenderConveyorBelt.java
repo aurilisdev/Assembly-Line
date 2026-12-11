@@ -11,9 +11,9 @@ import assemblyline.common.tile.belt.TileConveyorBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
@@ -81,7 +81,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	}
 	RenderingUtils.renderModel(
 		AssemblyLineClientRegister.standaloneModel(treadModel(tile, level, type, tile.isTreadMoving())),
-		RenderType.solid(), pose, buffer, light, overlay);
+		ChunkSectionLayer.SOLID, pose, buffer, light, overlay);
 	pose.popPose();
     }
 
@@ -139,7 +139,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	    pose.translate(nextPos.getX() - move.getStepX(), nextPos.getY() - move.getStepY(),
 		    nextPos.getZ() - move.getStepZ());
 	    RenderingUtils.prepareRotationalTileModel(tile, pose);
-	    RenderingUtils.renderModel(model, RenderType.solid(), pose, buffer, light, overlay);
+	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, pose, buffer, light, overlay);
 	    pose.popPose();
 	}
 
@@ -150,7 +150,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	    if (type == ConveyorType.SLOPED_UP)
 		pose.translate(0, 0.4, 0);
 	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
-	    RenderingUtils.renderModel(model, RenderType.solid(), pose, buffer, light, overlay);
+	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, pose, buffer, light, overlay);
 	    pose.popPose();
 	}
     }
