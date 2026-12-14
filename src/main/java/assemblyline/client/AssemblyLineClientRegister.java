@@ -19,7 +19,7 @@ import assemblyline.client.screen.ScreenSorterBelt;
 import assemblyline.registers.AssemblyLineMenuTypes;
 import assemblyline.registers.AssemblyLineTiles;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,75 +35,75 @@ import voltaic.client.guidebook.ScreenGuidebook;
 @EventBusSubscriber(modid = AssemblyLine.ID, value = { Dist.CLIENT })
 public class AssemblyLineClientRegister {
 
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYOR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYOR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbelt").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORRIGHTCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORRIGHTCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltrightclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORLEFTCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORLEFTCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltleftclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORANIMATED = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORANIMATED = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORANIMATEDCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORANIMATEDCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltrunningclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORANIMATEDRIGHTCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORANIMATEDRIGHTCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltrunningrightclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CONVEYORANIMATEDLEFTCLEAR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_CONVEYORANIMATEDLEFTCLEAR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltrunningleftclear").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYOR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYOR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltsloped").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYORANIMATED = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYORANIMATED = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltslopedrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYORUP = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYORUP = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltslopedup").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYORUPANIMATED = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYORUPANIMATED = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltslopeduprunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYORDOWN = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYORDOWN = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltslopeddown").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SLOPEDCONVEYORDOWNANIMATED = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SLOPEDCONVEYORDOWNANIMATED = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/conveyorbeltslopeddownrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MANIPULATORINPUT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MANIPULATORINPUT = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/manipulatorinput").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MANIPULATORINPUTRUNNING = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MANIPULATORINPUTRUNNING = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/manipulatorinputrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MANIPULATOROUTPUT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MANIPULATOROUTPUT = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/manipulatoroutput").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MANIPULATOROUTPUTRUNNING = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MANIPULATOROUTPUTRUNNING = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/manipulatoroutputrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATOR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATOR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbelt").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORRUNNING = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORRUNNING = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORBUTLAST = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORBUTLAST = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltbutlast").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORRUNNINGBUTLAST = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORRUNNINGBUTLAST = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltrunningbutlast").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORBOTTOM = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORBOTTOM = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltbottom").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORBOTTOMRUNNING = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORBOTTOMRUNNING = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltbottomrunning").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORBOTTOMBUTLAST = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORBOTTOMBUTLAST = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltbottombutlast").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ELEVATORBOTTOMRUNNINGBUTLAST = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_ELEVATORBOTTOMRUNNINGBUTLAST = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/elevatorbeltbottomrunningbutlast").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MANIPULATOR = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MANIPULATOR = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/manipulator").toString());
 
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SORTERBELT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SORTERBELT = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/sorterbelt").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SORTERBELT_RUNNING = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_SORTERBELT_RUNNING = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/sorterbeltrunning").toString());
 
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_BLOCKBREAKERWHEEL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_BLOCKBREAKERWHEEL = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/blockbreakerwheel").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MOBGRINDERSIDEWHEEL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MOBGRINDERSIDEWHEEL = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/mobgrindersidewheel").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MOBGRINDERCENTERWHEEL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_MOBGRINDERCENTERWHEEL = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/mobgrindercenterwheel").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_RANCHERLEFT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_RANCHERLEFT = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/rancherleft").toString());
-    public static final StandaloneModelKey<SimpleModelWrapper> MODEL_RANCHERRIGHT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockModelPart> MODEL_RANCHERRIGHT = new StandaloneModelKey<>(
 	    () -> AssemblyLine.rl("block/rancherright").toString());
 
     /**
@@ -115,7 +115,7 @@ public class AssemblyLineClientRegister {
      * very same key instance the renderer registered, which is why every
      * {@code MODEL_*} constant above is now a key.
      */
-    public static SimpleModelWrapper standaloneModel(StandaloneModelKey<SimpleModelWrapper> model) {
+    public static BlockModelPart standaloneModel(StandaloneModelKey<BlockModelPart> model) {
 	return Minecraft.getInstance().getModelManager().getStandaloneModel(model);
     }
 

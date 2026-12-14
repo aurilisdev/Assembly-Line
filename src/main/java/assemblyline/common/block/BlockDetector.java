@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +23,7 @@ import voltaic.prefab.block.GenericEntityBlockWaterloggable;
 
 public class BlockDetector extends GenericEntityBlockWaterloggable {
 
-    public BlockDetector(ResourceLocation id) {
+    public BlockDetector(Identifier id) {
 	super(Properties.ofFullCopy(Blocks.IRON_BLOCK).setId(ResourceKey.create(Registries.BLOCK, id)).strength(3.5F)
 		.sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
 	registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.FACING, Direction.NORTH));

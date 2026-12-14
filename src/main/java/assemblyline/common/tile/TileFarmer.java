@@ -589,7 +589,7 @@ public class TileFarmer extends GenericTile {
 	if (level == null)
 	    return;
 
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    HandlerFarmerLines.remove(getBlockPos());
 	}
     }

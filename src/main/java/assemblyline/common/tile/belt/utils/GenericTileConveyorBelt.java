@@ -31,7 +31,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.common.tags.VoltaicTags;
 import voltaic.prefab.properties.PropertyManager;
 import voltaic.prefab.properties.types.PropertyTypes;
@@ -66,6 +69,8 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 
     public static final int MIN_SPREAD = 0;
     public static final int CARGO_CAPACITY = 16;
+    /** One cargo slot holds at most this many items. */
+    private static final int CARGO_SLOT_LIMIT = 64;
     public static final float CARGO_SCALE = 0.28F;
     /**
      * Minimum distance between two stacks. Cargo queues up behind a blocked stack.
@@ -176,7 +181,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
     // ------------------------------------------------------------------ ticking
 
     public void tickCommon(Level level, ComponentTickable tickable) {
-	boolean client = level.isClientSide;
+	boolean client = level.isClientSide();
 	if (client) {
 	    java.util.Arrays.fill(renderStepX, 0);
 	    java.util.Arrays.fill(renderStepY, 0);
@@ -213,7 +218,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
     private static boolean hasInventoryAt(Level level, BlockPos pos, Direction face) {
 	BlockEntity entity = level.getBlockEntity(pos);
 	return entity != null && !(entity instanceof GenericTileConveyorBelt) && level
-		.getCapability(Capabilities.ItemHandler.BLOCK, pos, entity.getBlockState(), entity, face) != null;
+		.getCapability(Capabilities.Item.BLOCK, pos, entity.getBlockState(), entity, face) != null;
     }
 
     /**
@@ -264,7 +269,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	// Client only: keep moving for a couple of ticks while the server's handoff is
 	// in flight, instead of
 	// stalling at the edge. Never into a belt that has no room.
-	double lead = level.isClientSide && belt != null && !route.blocked() && belt.freeCargoAt(pos) >= 0 ? 2 * step
+	double lead = level.isClientSide() && belt != null && !route.blocked() && belt.freeCargoAt(pos) >= 0 ? 2 * step
 		: 0;
 
 	Move move = isLift() ? planLiftMove(level, cargo, route, pos, step, lead)
@@ -274,7 +279,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	// Only the server changes who owns a stack; the client waits for its update.
 	// A sorter may pick a different outlet once the stack reaches its sorting
 	// point.
-	if (level.isClientSide || route.blocked() || moved && dir != getDirectionForNext(cargo))
+	if (level.isClientSide() || route.blocked() || moved && dir != getDirectionForNext(cargo))
 	    return;
 	// Spacing can hold a stack back mid-belt. Only a stack at the end may be handed
 	// on, inserted or dropped.
@@ -359,7 +364,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	    return false;
 
 	pos.set(pos.x() + dx, pos.y() + dy, pos.z() + dz);
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    renderStepX[cargo] = (float) dx;
 	    renderStepY[cargo] = (float) dy;
 	    renderStepZ[cargo] = (float) dz;
@@ -399,15 +404,19 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	    if (target == null) {
 		dropItem(level, cargo, route.dir());
 	    } else if (wait == 0) {
-		IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, route.next(),
+		ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, route.next(),
 			target.getBlockState(), target, route.dir().getOpposite());
 		if (handler == null)
-		    return;
-		ItemStack left = stack.copy();
-		for (int i = 0; i < handler.getSlots() && !left.isEmpty(); i++)
-		    left = handler.insertItem(i, left, false);
-		if (left.getCount() != stack.getCount())
-		    setItemOnBelt(cargo, left);
+			return;
+		// MC 1.21.11: insert through the transfer API; the default method spreads
+		// across the slots exactly like the old per-slot insertItem loop did.
+		int inserted;
+		try (Transaction transaction = Transaction.openRoot()) {
+			inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+			transaction.commit();
+		}
+		if (inserted < stack.getCount())
+			setItemOnBelt(cargo, stack.copyWithCount(stack.getCount() - inserted));
 	    }
 	}
     }
@@ -516,33 +525,49 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
      */
     public void pullItemFromInventory(Level level) {
 	Location entry = getDefaultItemLocation(true);
-	if (level.isClientSide || !isPuller.getValue() || freeCargoAt(entry) < 0)
+	if (level.isClientSide() || !isPuller.getValue() || freeCargoAt(entry) < 0)
 	    return;
 
 	BlockEntity inventory = level.getBlockEntity(getBeforePos(level));
 	if (inventory == null)
 	    return;
-	IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, inventory.getBlockPos(),
-		inventory.getBlockState(), inventory, getDirectionForLast().getOpposite());
+	ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, inventory.getBlockPos(),
+			inventory.getBlockState(), inventory, getDirectionForLast().getOpposite());
 	if (handler == null)
-	    return;
+		return;
 
-	for (int slot = 0; slot < handler.getSlots(); slot++) {
-	    ItemStack preview = handler.extractItem(slot, 64, true);
-	    if (preview.isEmpty())
-		continue;
-	    ItemStack extracted = handler.extractItem(slot, Math.min(preview.getCount(), preview.getMaxStackSize()),
-		    false);
-	    if (extracted.isEmpty())
-		continue;
-	    // Whatever the belt didn't take goes back, or is dropped if the inventory
-	    // refuses it.
-	    ItemStack accepted = addItemOnBelt(extracted, entry);
-	    if (accepted.getCount() < extracted.getCount()) {
-		ItemStack left = handler.insertItem(slot,
-			extracted.copyWithCount(extracted.getCount() - accepted.getCount()), false);
-		if (!left.isEmpty())
-		    Containers.dropItemStack(level, entry.x(), entry.y(), entry.z(), left);
+	for (int slot = 0; slot < handler.size(); slot++) {
+		long have = handler.getAmountAsLong(slot);
+		if (have <= 0)
+			continue;
+		ItemResource resource = handler.getResource(slot);
+		if (resource.isEmpty())
+			continue;
+		// MC 1.21.11: a single bounded extract replaces the old preview-then-extract
+		// pair; the cap keeps one stack unit per pull, like before.
+		ItemStack preview = resource.toStack((int) Math.min(have, Integer.MAX_VALUE));
+		int taken;
+		try (Transaction transaction = Transaction.openRoot()) {
+			taken = handler.extract(slot, resource,
+				(int) Math.min(Math.min(have, 64L), preview.getMaxStackSize()), transaction);
+			transaction.commit();
+		}
+		if (taken <= 0)
+			continue;
+		ItemStack extracted = resource.toStack(taken);
+		// Whatever the belt didn't take goes back, or is dropped if the inventory
+		// refuses it.
+		ItemStack accepted = addItemOnBelt(extracted, entry);
+		if (accepted.getCount() < extracted.getCount()) {
+			ItemStack left = extracted.copyWithCount(extracted.getCount() - accepted.getCount());
+			int inserted;
+			try (Transaction transaction = Transaction.openRoot()) {
+				inserted = handler.insert(slot, ItemResource.of(left), left.getCount(), transaction);
+				transaction.commit();
+			}
+			if (inserted < left.getCount())
+				Containers.dropItemStack(level, entry.x(), entry.y(), entry.z(),
+					left.copyWithCount(left.getCount() - inserted));
 	    }
 	    break;
 	}
@@ -563,7 +588,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	    return ItemStack.EMPTY;
 
 	ItemStack accepted = stack.copyWithCount(
-		Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), cargoHandler.getSlotLimit(slot))));
+		Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), CARGO_SLOT_LIMIT)));
 	location(slot).setValue(entry);
 	receivedTick[slot] = level == null ? Long.MIN_VALUE : level.getGameTime();
 	renderDirection[slot] = null;
@@ -712,58 +737,57 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	return false;
     }
 
-    /**
-     * Automation sees the cargo slots only, never the sorter filters. Insertion
-     * uses the same spaced intake as a feeder.
-     */
-    private final IItemHandler cargoHandler = new IItemHandler() {
+    private final ResourceHandler<ItemResource> cargoHandler = new ResourceHandler<>() {
 	@Override
-	public int getSlots() {
-	    return CARGO_CAPACITY;
+	public int size() {
+		return CARGO_CAPACITY;
 	}
 
 	@Override
-	public ItemStack getStackInSlot(int slot) {
-	    return getItemOnBelt(slot);
+	public ItemResource getResource(int slot) {
+		return ItemResource.of(getItemOnBelt(slot));
 	}
 
 	@Override
-	public int getSlotLimit(int slot) {
-	    return 64;
+	public long getAmountAsLong(int slot) {
+		return getItemOnBelt(slot).getCount();
 	}
 
 	@Override
-	public boolean isItemValid(int slot, ItemStack stack) {
-	    return !stack.isEmpty();
+	public long getCapacityAsLong(int slot, ItemResource resource) {
+		return CARGO_SLOT_LIMIT;
 	}
 
 	@Override
-	public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-	    if (stack.isEmpty())
-		return ItemStack.EMPTY;
-	    Location entry = getDefaultItemLocation(true);
-	    if (freeCargoAt(entry) != slot)
-		return stack;
-	    int count = simulate ? Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), getSlotLimit(slot)))
-		    : addItemOnBelt(stack, entry).getCount();
-	    return stack.copyWithCount(stack.getCount() - count);
+	public boolean isValid(int slot, ItemResource resource) {
+		return !resource.isEmpty();
 	}
 
 	@Override
-	public ItemStack extractItem(int slot, int amount, boolean simulate) {
-	    ItemStack stack = getItemOnBelt(slot);
-	    if (amount <= 0 || stack.isEmpty())
-		return ItemStack.EMPTY;
-	    int count = Math.min(amount, stack.getCount());
-	    if (!simulate)
+	public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+		if (resource.isEmpty() || amount <= 0)
+			return 0;
+		Location entry = getDefaultItemLocation(true);
+		if (freeCargoAt(entry) != slot)
+			return 0;
+		ItemStack accepted = addItemOnBelt(resource.toStack(), entry);
+		return Math.min(accepted.getCount(), amount);
+	}
+
+	@Override
+	public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+		ItemStack stack = getItemOnBelt(slot);
+		if (amount <= 0 || stack.isEmpty())
+			return 0;
+		int count = Math.min(amount, stack.getCount());
 		setItemOnBelt(slot, stack.copyWithCount(stack.getCount() - count));
-	    return stack.copyWithCount(count);
+		return count;
 	}
     };
 
     @Override
     @Nullable
-    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+    public ResourceHandler<ItemResource> getItemHandlerCapability(@Nullable Direction side) {
 	return cargoHandler;
     }
 
@@ -881,7 +905,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
     @Override
     public void onEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
 	if (entity instanceof ItemEntity item) {
-	    if (!isRemoved() && entity.tickCount > 10 && !level.isClientSide)
+	    if (!isRemoved() && entity.tickCount > 10 && !level.isClientSide())
 		takeItemEntity(item);
 	} else if (running.getValue() && entity instanceof LivingEntity living
 		&& living.getOnPos().equals(getBlockPos())) {
@@ -901,7 +925,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
      */
     private void pushLiving(Level level, LivingEntity living) {
 	boolean player = living instanceof Player;
-	if ((player ? !level.isClientSide || !isTreadMoving() : level.isClientSide)
+	if ((player ? !level.isClientSide() || !isTreadMoving() : level.isClientSide())
 		|| living.getY() - living.getOnPos().getY() > BlockConveyorBelt.MAX_Y
 		|| living.getItemBySlot(EquipmentSlot.FEET).is(VoltaicTags.Items.INSULATES_PLAYER_FEET))
 	    return;
@@ -912,7 +936,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 
     @Override
     public void onBlockDestroyed(Level level) {
-	if (level.isClientSide)
+	if (level.isClientSide())
 	    return;
 	for (int i = 0; i < CARGO_CAPACITY; i++) {
 	    ItemStack stack = getItemOnBelt(i);
@@ -949,7 +973,7 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	padLegacyInventory(reconstructed);
 
 	Level level = this.level;
-	boolean client = level != null && level.isClientSide;
+	boolean client = level != null && level.isClientSide();
 	Handoff[] before = level != null && client ? snapshotCargo(level) : null;
 	super.loadAdditional(TagValueInput.create(ProblemReporter.DISCARDING, input.lookup(), reconstructed));
 	wait = input.getIntOr("conveyorwait", 0);

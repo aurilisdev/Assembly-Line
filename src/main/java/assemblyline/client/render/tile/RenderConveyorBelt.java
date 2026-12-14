@@ -11,7 +11,7 @@ import assemblyline.common.tile.belt.TileConveyorBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
@@ -62,7 +62,8 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	    pose.pushPose();
 	    poseBeltItem(pose, tile.getRenderItemLocation(cargo, partialTicks), stack.getItem() instanceof BlockItem,
 		    tile.getConveyorType(), tile.getRenderItemDirection(cargo));
-	    minecraft().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light, overlay, pose, buffer,
+	    // MC 1.21.11 removed ItemRenderer#renderStatic; the base class records and submits an equivalent item render state.
+	    renderItem(stack, ItemDisplayContext.NONE, light, overlay, pose, buffer,
 		    level, 0);
 	    pose.popPose();
 	}
@@ -85,7 +86,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	pose.popPose();
     }
 
-    private static StandaloneModelKey<SimpleModelWrapper> treadModel(TileConveyorBelt tile, Level level,
+    private static StandaloneModelKey<BlockModelPart> treadModel(TileConveyorBelt tile, Level level,
 	    ConveyorType type, boolean moving) {
 	return switch (type) {
 	case SLOPED_DOWN -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
@@ -99,7 +100,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     /** Lift segments look different at the bottom, in the middle and at the top. */
-    private static StandaloneModelKey<SimpleModelWrapper> liftModel(TileConveyorBelt tile, Level level,
+    private static StandaloneModelKey<BlockModelPart> liftModel(TileConveyorBelt tile, Level level,
 	    boolean moving) {
 	BlockPos pos = tile.getBlockPos();
 	boolean hasLiftBelow = level.getBlockEntity(pos.below()) instanceof GenericTileConveyorBelt belt
@@ -126,7 +127,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     private static void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
-	SimpleModelWrapper model = AssemblyLineClientRegister
+	BlockModelPart model = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
 
 	if (tile.isPusher.getValue()) {

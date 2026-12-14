@@ -61,7 +61,7 @@ public abstract class TileOutlineArea extends GenericTile {
 	if (level == null)
 	    return;
 
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    HandlerHarvesterLines.removeLines(getBlockPos());
 	}
     }

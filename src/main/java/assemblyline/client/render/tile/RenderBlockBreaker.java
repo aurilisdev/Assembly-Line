@@ -8,7 +8,7 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.TileBlockBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -41,7 +41,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		    + (breaker.works.getValue() ? partialTicks : 0)) * 20;
 	}
 
-	SimpleModelWrapper ibakedmodel = AssemblyLineClientRegister
+	BlockModelPart ibakedmodel = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);

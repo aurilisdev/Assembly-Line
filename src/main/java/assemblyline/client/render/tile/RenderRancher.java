@@ -6,7 +6,7 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileRancher;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +31,7 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 	}
 
 	// progress = Math.sin(progress ) * 50;
-	SimpleModelWrapper ibakedmodel = AssemblyLineClientRegister
+	BlockModelPart ibakedmodel = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERLEFT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);

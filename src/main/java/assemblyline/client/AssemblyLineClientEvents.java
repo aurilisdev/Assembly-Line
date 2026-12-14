@@ -3,10 +3,17 @@ package assemblyline.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
 import assemblyline.client.event.levelstage.HandlerFarmerLines;
 import assemblyline.client.event.levelstage.HandlerHarvesterLines;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,21 +42,32 @@ public class AssemblyLineClientEvents {
      */
     @SubscribeEvent
     public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTripwireBlocks event) {
-	LEVEL_STAGE_RENDER_HANDLERS.forEach(handler -> {
+	// MC 1.21.11 removed the camera, culling frustum, render tick and delta tracker
+	// from RenderLevelStageEvent, and the event pose stack may be null for some
+	// stages. Same substitution as Electrodynamics' renderLevelStage helper: the
+	// camera comes from the game renderer; the culling frustum is rebuilt with the
+	// same view-rotation and projection matrices vanilla uses in GameRenderer#renderLevel,
+	// widened to the options FOV * 1.5 so it can never be narrower than the render
+	// frustum and cull on-screen geometry. The render tick passes the world game time
+	// and the delta tracker the frame tracker; the line handlers read neither. See
+	// PORTING_NOTES_1.21.11.md.
+	PoseStack poseStack = event.getPoseStack();
+	if (poseStack == null)
+		return;
+	Minecraft minecraft = Minecraft.getInstance();
+	Camera camera = minecraft.gameRenderer.getMainCamera();
+	Frustum frustum = new Frustum(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())),
+		minecraft.gameRenderer
+			.getProjectionMatrix(Math.max(minecraft.options.fov().get().floatValue() * 1.5F, 90.0F)));
+	Vec3 cameraPosition = camera.position();
+	frustum.prepare(cameraPosition.x, cameraPosition.y, cameraPosition.z);
+	for (AbstractLevelStageHandler handler : LEVEL_STAGE_RENDER_HANDLERS) {
 	    if (handler.shouldRender()) {
-		// TODO(1.21.8-open-question): RenderLevelStageEvent.getProjectionMatrix() was
-		// removed in 1.21.8; only
-		// getModelViewMatrix() remains on the event. Both line handlers draw boxes
-		// through the event PoseStack
-		// and do not consume this matrix, so the substitution is expected to preserve
-		// behaviour, but visual
-		// parity is unverified (a fresh world has no farmer/harvester lines to exercise
-		// it).
-		handler.render(event.getCamera(), event.getFrustum(), event.getLevelRenderer(), event.getPoseStack(),
-			event.getModelViewMatrix(), Minecraft.getInstance(), event.getRenderTick(),
-			event.getPartialTick());
+		handler.render(camera, frustum, event.getLevelRenderer(), poseStack,
+			event.getModelViewMatrix(), minecraft, (int) event.getLevelRenderState().gameTime,
+			minecraft.getDeltaTracker());
 	    }
-	});
+	}
     }
 
     @SubscribeEvent

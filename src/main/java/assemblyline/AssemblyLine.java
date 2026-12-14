@@ -4,7 +4,7 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.block.AssemblyLineVoxelShapes;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.registers.UnifiedAssemblyLineRegister;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
@@ -28,7 +28,8 @@ public final class AssemblyLine {
 
     public AssemblyLine(IEventBus bus, ModContainer container) {
 	container.registerConfig(ModConfig.Type.COMMON, AssemblyLineConfig.getInstance().SPEC);
-	if (FMLEnvironment.dist == Dist.CLIENT) {
+	// MC 1.21.9 turned the FMLEnvironment.dist field into a getter.
+	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
 	AssemblyLineVoxelShapes.init();
@@ -46,8 +47,8 @@ public final class AssemblyLine {
 	event.enqueueWork(() -> { AssemblyLineClientRegister.setup(); });
     }
 
-    public static final ResourceLocation rl(String path) {
-	return ResourceLocation.fromNamespaceAndPath(AssemblyLine.ID, path);
+    public static final Identifier rl(String path) {
+	return Identifier.fromNamespaceAndPath(AssemblyLine.ID, path);
     }
 
 }

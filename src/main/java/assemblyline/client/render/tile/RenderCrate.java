@@ -108,7 +108,8 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 		matrixStackIn.scale(0.4f, 0.4f, 0.4f);
 	    }
 
-	    Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, 0xF000F0,
+	    // MC 1.21.11 removed ItemRenderer#renderStatic; the base class records and submits an equivalent item render state.
+	    renderItem(stack, ItemDisplayContext.NONE, 0xF000F0,
 		    combinedOverlayIn, matrixStackIn, bufferIn, tileCrate.getLevel(), 0);
 	    matrixStackIn.popPose();
 	}

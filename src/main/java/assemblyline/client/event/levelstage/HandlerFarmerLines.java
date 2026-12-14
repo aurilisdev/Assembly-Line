@@ -15,10 +15,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.event.AbstractLevelStageHandler;
@@ -37,8 +39,8 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
 	stack.pushPose();
 
 	MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
-	VertexConsumer builder = buffer.getBuffer(RenderType.LINES);
-	Vec3 camPos = camera.getPosition();
+	VertexConsumer builder = buffer.getBuffer(RenderTypes.LINES);
+	Vec3 camPos = camera.position();
 
 	stack.translate(-camPos.x, -camPos.y, -camPos.z);
 
@@ -49,7 +51,12 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
 		AABB box = lines.get(i).deflate(0.01);
 		float[] rgba = rgbaValues[i].colorFloatArr();
 
-		ShapeRenderer.renderLineBox(stack, builder, box, rgba[0], rgba[1], rgba[2], rgba[3]);
+		// MC 1.21.9 removed ShapeRenderer.renderLineBox; Block.box reproduces the same
+		// edges and ARGB.colorFromFloat carries the per-box colour (width 1.0F matches
+		// the old default line width).
+		ShapeRenderer.renderShape(stack, builder,
+			Block.box(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), 0.0, 0.0, 0.0,
+			ARGB.colorFromFloat(rgba[3], rgba[0], rgba[1], rgba[2]), 1.0F);
 
 	    }
 	}

@@ -113,7 +113,7 @@ public class TileCrate extends GenericTile {
 	    BlockHitResult hit) {
 	if (!player.isShiftKeyDown() && !player.getItemInHand(hand).isEmpty()) {
 
-	    if (!level.isClientSide)
+	    if (!level.isClientSide())
 		player.setItemInHand(hand, HopperBlockEntity.addItem(player.getInventory(),
 			requireComponent(IComponentType.Inventory), player.getItemInHand(hand), Direction.EAST));
 
