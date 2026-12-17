@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package assemblyline.datagen.client;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

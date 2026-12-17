@@ -110,29 +110,27 @@ public class TileMobGrinder extends TileOutlineArea {
 	    return;
 	}
 
-	checkArea = getAABB(width.getValue(), length.getValue(), height.getValue(), true).inflate(1);
-	AABB pCheckArea = checkArea;
-	if (pCheckArea != null) {
-	    List<Entity> entities = level.getEntities(null, pCheckArea);
-	    for (Entity entity : entities) {
+	AABB area = getAABB(width.getValue(), length.getValue(), height.getValue(), true).inflate(1);
+	checkArea = area;
+	List<Entity> entities = level.getEntities(null, area);
+	for (Entity entity : entities) {
 
-		if (electro.getJoulesStored() < AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble()) {
-		    break;
-		}
-
-		if (entity instanceof Player) {
-		    continue;
-		}
-
-		electro.joules(
-			electro.getJoulesStored() - AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble());
-
-		entity.setData(AssemblyLineAttachmentTypes.GRINDER_KILLED_MOB, getBlockPos());
-
-		// 1.21.4: Entity.kill now takes a ServerLevel; the grinder simply removes the
-		// mob.
-		entity.discard();
+	    if (electro.getJoulesStored() < AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble()) {
+		break;
 	    }
+
+	    if (entity instanceof Player) {
+		continue;
+	    }
+
+	    electro.joules(
+		    electro.getJoulesStored() - AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble());
+
+	    entity.setData(AssemblyLineAttachmentTypes.GRINDER_KILLED_MOB, getBlockPos());
+
+	    // 1.21.4: Entity.kill now takes a ServerLevel; the grinder simply removes the
+	    // mob.
+	    entity.discard();
 	}
 
     }

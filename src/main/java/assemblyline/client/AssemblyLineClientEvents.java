@@ -6,9 +6,10 @@ import java.util.List;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import assemblyline.client.event.levelstage.HandlerFarmerLines;
 import assemblyline.client.event.levelstage.HandlerHarvesterLines;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -40,31 +41,30 @@ public class AssemblyLineClientEvents {
      * pattern as Ballistix, Electrodynamics and Nuclear-Science client events. See
      * PORTING_NOTES_1.21.8.md.
      */
+    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped; AfterTranslucentParticles is
+    // the next stage after translucent blocks (same substitution as Ballistix/Electrodynamics).
     @SubscribeEvent
-    public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTripwireBlocks event) {
+    public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTranslucentParticles event) {
 	// MC 1.21.11 removed the camera, culling frustum, render tick and delta tracker
-	// from RenderLevelStageEvent, and the event pose stack may be null for some
-	// stages. Same substitution as Electrodynamics' renderLevelStage helper: the
-	// camera comes from the game renderer; the culling frustum is rebuilt with the
-	// same view-rotation and projection matrices vanilla uses in GameRenderer#renderLevel,
-	// widened to the options FOV * 1.5 so it can never be narrower than the render
-	// frustum and cull on-screen geometry. The render tick passes the world game time
-	// and the delta tracker the frame tracker; the line handlers read neither. See
+	// from RenderLevelStageEvent. The camera comes from the game renderer; the culling
+	// frustum is rebuilt with vanilla's view-rotation matrix and the render state's actual
+	// frame projection matrix (GameRenderer#getProjectionMatrix is gone in MC 26.1), so
+	// no options-FOV widening is required. The render tick passes world game time and the
+	// delta tracker the frame tracker; the line handlers read neither. See
 	// PORTING_NOTES_1.21.11.md.
 	PoseStack poseStack = event.getPoseStack();
-	if (poseStack == null)
-		return;
 	Minecraft minecraft = Minecraft.getInstance();
 	Camera camera = minecraft.gameRenderer.getMainCamera();
 	Frustum frustum = new Frustum(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())),
-		minecraft.gameRenderer
-			.getProjectionMatrix(Math.max(minecraft.options.fov().get().floatValue() * 1.5F, 90.0F)));
+		new Matrix4f(event.getLevelRenderState().cameraRenderState.projectionMatrix));
 	Vec3 cameraPosition = camera.position();
 	frustum.prepare(cameraPosition.x, cameraPosition.y, cameraPosition.z);
 	for (AbstractLevelStageHandler handler : LEVEL_STAGE_RENDER_HANDLERS) {
 	    if (handler.shouldRender()) {
+		// MC 26.1: getModelViewMatrix() returns the immutable Matrix4fc; the handler
+		// contract takes a mutable Matrix4f, so copy the snapshot.
 		handler.render(camera, frustum, event.getLevelRenderer(), poseStack,
-			event.getModelViewMatrix(), minecraft, (int) event.getLevelRenderState().gameTime,
+			new Matrix4f(event.getModelViewMatrix()), minecraft, (int) event.getLevelRenderState().gameTime,
 			minecraft.getDeltaTracker());
 	    }
 	}

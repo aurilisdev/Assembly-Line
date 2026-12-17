@@ -96,7 +96,8 @@ public class TileAutocrafter extends GenericTile {
 			    .getRecipeFor(RecipeType.CRAFTING, input, level);
 		    if (match.isPresent()) {
 			// getResultItem was removed in 1.21.4; assemble against the actual grid.
-			result = match.get().value().assemble(input, level.registryAccess());
+			// MC 26.1: the registryAccess parameter was dropped from Recipe#assemble.
+			result = match.get().value().assemble(input);
 			canContinue = true;
 		    }
 		    if (canContinue) {

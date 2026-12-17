@@ -1,5 +1,5 @@
-@NothingNullByDefault
+@NullMarked
 
 package assemblyline.client.screen.generic;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

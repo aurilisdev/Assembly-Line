@@ -19,7 +19,6 @@
       "translate": "advancement.assemblyline.crate.desc"
     },
     "icon": {
-      "count": 1,
       "id": "assemblyline:crate"
     },
     "title": {

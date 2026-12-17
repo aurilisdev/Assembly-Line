@@ -3,14 +3,14 @@
     "assemblyline:conveyorbelt",
     "assemblyline:sorterbelt",
     "assemblyline:detector",
-    "assemblyline:mobgrinder",
-    "assemblyline:rancher",
-    "assemblyline:blockbreaker",
-    "assemblyline:blockplacer",
-    "assemblyline:crate",
-    "assemblyline:cratemedium",
-    "assemblyline:farmer",
     "assemblyline:cratelarge",
-    "assemblyline:autocrafter"
+    "assemblyline:rancher",
+    "assemblyline:autocrafter",
+    "assemblyline:farmer",
+    "assemblyline:blockplacer",
+    "assemblyline:mobgrinder",
+    "assemblyline:cratemedium",
+    "assemblyline:blockbreaker",
+    "assemblyline:crate"
   ]
 }

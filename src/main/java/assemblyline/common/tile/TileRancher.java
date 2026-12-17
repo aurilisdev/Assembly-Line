@@ -82,7 +82,6 @@ public class TileRancher extends TileOutlineArea {
 	addComponent(new ComponentForgeEnergy(this));
     }
 
-    @SuppressWarnings("null")
     public void tickServer(Level level, ComponentTickable tickable) {
 	ComponentInventory inv = requireComponent(IComponentType.Inventory);
 	ComponentElectrodynamic electro = requireComponent(IComponentType.Electrodynamic);

@@ -1,6 +1,6 @@
 package assemblyline.common.block;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
@@ -8,8 +8,8 @@ import assemblyline.common.tile.belt.TileDetector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -54,9 +54,8 @@ public class BlockDetector extends GenericEntityBlockWaterloggable {
 	return new TileDetector(pos, state);
     }
 
-    @SuppressWarnings("null")
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-	return null;
+	return MapCodec.unit(this);
     }
 }

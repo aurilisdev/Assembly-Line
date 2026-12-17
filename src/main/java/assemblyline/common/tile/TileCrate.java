@@ -1,6 +1,6 @@
 package assemblyline.common.tile;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineBlocks;

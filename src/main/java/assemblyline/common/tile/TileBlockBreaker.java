@@ -101,9 +101,9 @@ public class TileBlockBreaker extends TileOutlineArea {
 	}
 	BlockPos offset = worldPosition.relative(getFacing().getOpposite());
 	Block block = level.getBlockState(offset).getBlock();
-	double d4 = level.random.nextDouble() * 1.2 + offset.getX() - 0.1;
-	double d5 = level.random.nextDouble() * 1.2 + offset.getY() - 0.1;
-	double d6 = level.random.nextDouble() * 1.2 + offset.getZ() - 0.1;
+	double d4 = level.getRandom().nextDouble() * 1.2 + offset.getX() - 0.1;
+	double d5 = level.getRandom().nextDouble() * 1.2 + offset.getY() - 0.1;
+	double d6 = level.getRandom().nextDouble() * 1.2 + offset.getZ() - 0.1;
 	ParticleAPI.addGrindedParticle(level, d4, d5, d6, 0.0D, 5D, 0.0D, block.defaultBlockState(), worldPosition);
     }
 

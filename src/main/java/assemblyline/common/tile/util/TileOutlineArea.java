@@ -1,6 +1,6 @@
 package assemblyline.common.tile.util;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import assemblyline.client.event.levelstage.HandlerHarvesterLines;
 import net.minecraft.core.BlockPos;

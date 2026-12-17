@@ -11,7 +11,7 @@ import assemblyline.common.tile.belt.TileConveyorBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
@@ -86,7 +86,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	pose.popPose();
     }
 
-    private static StandaloneModelKey<BlockModelPart> treadModel(TileConveyorBelt tile, Level level,
+    private static StandaloneModelKey<BlockStateModelPart> treadModel(TileConveyorBelt tile, Level level,
 	    ConveyorType type, boolean moving) {
 	return switch (type) {
 	case SLOPED_DOWN -> moving ? AssemblyLineClientRegister.MODEL_SLOPEDCONVEYORDOWNANIMATED
@@ -100,7 +100,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     /** Lift segments look different at the bottom, in the middle and at the top. */
-    private static StandaloneModelKey<BlockModelPart> liftModel(TileConveyorBelt tile, Level level,
+    private static StandaloneModelKey<BlockStateModelPart> liftModel(TileConveyorBelt tile, Level level,
 	    boolean moving) {
 	BlockPos pos = tile.getBlockPos();
 	boolean hasLiftBelow = level.getBlockEntity(pos.below()) instanceof GenericTileConveyorBelt belt
@@ -127,7 +127,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     private static void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
-	BlockModelPart model = AssemblyLineClientRegister
+	BlockStateModelPart model = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_MANIPULATOR);
 
 	if (tile.isPusher.getValue()) {

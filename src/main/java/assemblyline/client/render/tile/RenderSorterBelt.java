@@ -1,7 +1,5 @@
 package assemblyline.client.render.tile;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import assemblyline.client.AssemblyLineClientRegister;
@@ -27,7 +25,7 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
     }
 
     @Override
-    public void render(@NotNull TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn,
+    public void render(TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn,
 	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	renderCargo(tile, partialTicks, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
 	renderTread(tile, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);

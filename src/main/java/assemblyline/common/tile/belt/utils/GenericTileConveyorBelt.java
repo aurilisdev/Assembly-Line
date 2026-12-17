@@ -3,9 +3,8 @@ package assemblyline.common.tile.belt.utils;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
-
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import assemblyline.common.block.BlockConveyorBelt;
 import assemblyline.common.settings.AssemblyLineConfig;

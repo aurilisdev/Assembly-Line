@@ -1,6 +1,10 @@
 package assemblyline.client.render.tile;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -8,13 +12,19 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.TileBlockBreaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
@@ -24,6 +34,12 @@ import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
+    // MC 26.1: per-instance mutable state for the breaking overlay, mirroring vanilla's
+    // BlockFeatureRenderer fields.
+    private final QuadInstance breakQuadInstance = new QuadInstance();
+    private final RandomSource breakRandom = RandomSource.createThreadLocalInstance(0L);
+    private final List<BlockStateModelPart> breakParts = new ArrayList<>();
+
     public RenderBlockBreaker(BlockEntityRendererProvider.Context context) {
 	super(context);
     }
@@ -41,7 +57,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		    + (breaker.works.getValue() ? partialTicks : 0)) * 20;
 	}
 
-	BlockModelPart ibakedmodel = AssemblyLineClientRegister
+	BlockStateModelPart ibakedmodel = AssemblyLineClientRegister
 		.standaloneModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);
@@ -79,12 +95,37 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		pose, 1.0F);
 
 	matrixStackIn.translate(breaking.getStepX(), 0, breaking.getStepZ());
-	// 1.21.5: the NeoForge overload that took ModelData is gone — only the vanilla
-	// five-argument
-	// form remains, and the block state now carries what the crumbling pass needs.
-	Minecraft.getInstance().getBlockRenderer().renderBreakingTexture(state, offset, level, matrixStackIn,
-		vertexconsumer1);
-	// Minecraft.getInstance().renderBuffers().crumblingBufferSource().endBatch();
+	// MC 26.1: BlockRenderDispatcher#getBlockRenderer()/renderBreakingTexture are gone.
+	// Vanilla draws the destroy stages state-driven in
+	// BlockFeatureRenderer#renderBreakingBlockModelSubmits: collect the block state's
+	// model parts and put their quads into the crumbling decal generator with fixed
+	// full-bright light coords, no overlay and no tint, seeded from the block state.
+	// Mirrored here (pose is aliased to the tile transform above, exactly as the old
+	// five-argument call relied on) so the wheel keeps rendering the same crumbling
+	// overlay at the relative position.
+	BlockStateModel breakModel = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+	breakQuadInstance.setLightCoords(15728880);
+	breakQuadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+	breakRandom.setSeed(state.getSeed(offset));
+	try {
+	    breakParts.clear();
+	    breakModel.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, Blocks.AIR.defaultBlockState(),
+		    breakRandom, breakParts);
+	    for (BlockStateModelPart part : breakParts) {
+		for (Direction direction : Direction.values()) {
+		    for (BakedQuad quad : part.getQuads(direction)) {
+			breakQuadInstance.setColor(-1);
+			vertexconsumer1.putBakedQuad(pose, quad, breakQuadInstance);
+		    }
+		}
+		for (BakedQuad quad : part.getQuads(null)) {
+		    breakQuadInstance.setColor(-1);
+		    vertexconsumer1.putBakedQuad(pose, quad, breakQuadInstance);
+		}
+	    }
+	} finally {
+	    breakParts.clear();
+	}
 	matrixStackIn.popPose();
     }
 }
