@@ -54,7 +54,8 @@ public class AssemblyLineClientEvents {
 	// PORTING_NOTES_1.21.11.md.
 	PoseStack poseStack = event.getPoseStack();
 	Minecraft minecraft = Minecraft.getInstance();
-	Camera camera = minecraft.gameRenderer.getMainCamera();
+	// MC 26.2: GameRenderer#getMainCamera became mainCamera.
+	Camera camera = minecraft.gameRenderer.mainCamera();
 	Frustum frustum = new Frustum(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())),
 		new Matrix4f(event.getLevelRenderState().cameraRenderState.projectionMatrix));
 	Vec3 cameraPosition = camera.position();

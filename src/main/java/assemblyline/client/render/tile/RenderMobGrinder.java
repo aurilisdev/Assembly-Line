@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileMobGrinder;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -22,7 +22,7 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
     }
 
     @Override
-    public void render(TileMobGrinder grinder, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(TileMobGrinder grinder, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	double progress = 0;
 	if (grinder.<ComponentElectrodynamic>requireComponent(IComponentType.Electrodynamic)

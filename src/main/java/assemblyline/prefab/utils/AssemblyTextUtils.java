@@ -1,7 +1,7 @@
 package assemblyline.prefab.utils;
 
 import assemblyline.AssemblyLine;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -73,7 +73,8 @@ public class AssemblyTextUtils {
     }
 
     public static boolean translationExists(String base, String key) {
-	return I18n.exists(base + "." + AssemblyLine.ID + "." + key);
+	// MC 26.2: I18n#exists is gone; Language exposes the same check as has(...).
+	return Language.getInstance().has(base + "." + AssemblyLine.ID + "." + key);
     }
 
 }

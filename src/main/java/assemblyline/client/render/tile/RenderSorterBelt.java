@@ -6,7 +6,7 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.belt.TileSorterBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
@@ -26,12 +26,12 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 
     @Override
     public void render(TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
+	    GeometryBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	renderCargo(tile, partialTicks, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
 	renderTread(tile, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
     }
 
-    private void renderCargo(TileSorterBelt tile, float partialTicks, PoseStack pose, MultiBufferSource buffer,
+    private void renderCargo(TileSorterBelt tile, float partialTicks, PoseStack pose, GeometryBufferSource buffer,
 	    int light, int overlay) {
 	for (int cargo = 0; cargo < GenericTileConveyorBelt.CARGO_CAPACITY; cargo++) {
 	    ItemStack stack = tile.getItemOnBelt(cargo);
@@ -51,7 +51,7 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 	}
     }
 
-    private static void renderTread(TileSorterBelt tile, PoseStack pose, MultiBufferSource buffer, int light,
+    private static void renderTread(TileSorterBelt tile, PoseStack pose, GeometryBufferSource buffer, int light,
 	    int overlay) {
 	pose.pushPose();
 	pose.translate(0, 1 / 16.0, 0);

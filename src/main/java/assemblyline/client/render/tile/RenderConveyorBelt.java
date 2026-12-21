@@ -10,7 +10,7 @@ import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.belt.TileConveyorBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -41,7 +41,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     @Override
-    public void render(TileConveyorBelt tile, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(TileConveyorBelt tile, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	Level level = tile.getLevel();
 	if (level == null)
@@ -54,7 +54,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
     }
 
     private void renderCargo(TileConveyorBelt tile, Level level, float partialTicks, PoseStack pose,
-	    MultiBufferSource buffer, int light, int overlay) {
+	    GeometryBufferSource buffer, int light, int overlay) {
 	for (int cargo = 0; cargo < GenericTileConveyorBelt.CARGO_CAPACITY; cargo++) {
 	    ItemStack stack = tile.getItemOnBelt(cargo);
 	    if (stack.isEmpty())
@@ -69,7 +69,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	}
     }
 
-    private static void renderTread(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
+    private static void renderTread(TileConveyorBelt tile, Level level, PoseStack pose, GeometryBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
 	pose.pushPose();
@@ -124,7 +124,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
      * The pusher sits where the belt feeds an inventory, the puller where it takes
      * from one.
      */
-    private static void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, MultiBufferSource buffer,
+    private static void renderManipulators(TileConveyorBelt tile, Level level, PoseStack pose, GeometryBufferSource buffer,
 	    int light, int overlay) {
 	ConveyorType type = tile.getConveyorType();
 	BlockStateModelPart model = AssemblyLineClientRegister

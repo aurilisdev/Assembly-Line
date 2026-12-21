@@ -7,20 +7,16 @@ import java.util.Map.Entry;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.event.AbstractLevelStageHandler;
@@ -36,33 +32,53 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
     public void render(Camera camera, Frustum frustum, LevelRenderer levelRenderer, PoseStack stack, Matrix4f matrix4f,
 	    Minecraft minecraft, int renderTick, DeltaTracker deltaTracker) {
 
-	stack.pushPose();
+	if (farmerLines.isEmpty())
+	    return;
 
-	MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
-	VertexConsumer builder = buffer.getBuffer(RenderTypes.LINES);
-	Vec3 camPos = camera.position();
-
-	stack.translate(-camPos.x, -camPos.y, -camPos.z);
-
-	for (Entry<BlockPos, Pair<Color[], List<AABB>>> en : farmerLines.entrySet()) {
-	    Color[] rgbaValues = en.getValue().getFirst();
-	    List<AABB> lines = en.getValue().getSecond();
-	    for (int i = 0; i < lines.size(); i++) {
-		AABB box = lines.get(i).deflate(0.01);
-		float[] rgba = rgbaValues[i].colorFloatArr();
-
-		// MC 1.21.9 removed ShapeRenderer.renderLineBox; Block.box reproduces the same
-		// edges and ARGB.colorFromFloat carries the per-box colour (width 1.0F matches
-		// the old default line width).
-		ShapeRenderer.renderShape(stack, builder,
-			Block.box(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), 0.0, 0.0, 0.0,
-			ARGB.colorFromFloat(rgba[3], rgba[0], rgba[1], rgba[2]), 1.0F);
-
+	// MC 26.2: MultiBufferSource, ShapeRenderer and Minecraft#renderBuffers are gone and the
+	// level-stage handlers expose no submit collector, so the outlines go through the per-frame
+	// gizmo pipeline (same substitution Ballistix's HandlerDetectorLines makes). Gizmos are
+	// world-space, which drops the old camera translation; each edge keeps its per-box colour
+	// at the original 1 px line width.
+	try (var ignored = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
+	    for (Entry<BlockPos, Pair<Color[], List<AABB>>> en : farmerLines.entrySet()) {
+		Color[] rgbaValues = en.getValue().getFirst();
+		List<AABB> lines = en.getValue().getSecond();
+		for (int i = 0; i < lines.size(); i++) {
+		    AABB box = lines.get(i).deflate(0.01);
+		    float[] rgba = rgbaValues[i].colorFloatArr();
+		    int argb = ARGB.colorFromFloat(rgba[3], rgba[0], rgba[1], rgba[2]);
+		    Vec3 min = new Vec3(box.minX, box.minY, box.minZ);
+		    Vec3 max = new Vec3(box.maxX, box.maxY, box.maxZ);
+		    // Edges along X (y and z corners held fixed).
+		    outlineEdge(min, max, 0, 0, 0, 1, 0, 0, argb);
+		    outlineEdge(min, max, 0, 0, 1, 1, 0, 1, argb);
+		    outlineEdge(min, max, 0, 1, 0, 1, 1, 0, argb);
+		    outlineEdge(min, max, 0, 1, 1, 1, 1, 1, argb);
+		    // Edges along Y (x and z corners held fixed).
+		    outlineEdge(min, max, 0, 0, 0, 0, 1, 0, argb);
+		    outlineEdge(min, max, 1, 0, 0, 1, 1, 0, argb);
+		    outlineEdge(min, max, 0, 0, 1, 0, 1, 1, argb);
+		    outlineEdge(min, max, 1, 0, 1, 1, 1, 1, argb);
+		    // Edges along Z (x and y corners held fixed).
+		    outlineEdge(min, max, 0, 0, 0, 0, 0, 1, argb);
+		    outlineEdge(min, max, 1, 0, 0, 1, 0, 1, argb);
+		    outlineEdge(min, max, 0, 1, 0, 0, 1, 1, argb);
+		    outlineEdge(min, max, 1, 1, 0, 1, 1, 1, argb);
+		}
 	    }
 	}
 
-	stack.popPose();
+    }
 
+    /** Draws one AABB edge; the axis flags pick which min/max corner each endpoint uses. */
+    private static void outlineEdge(Vec3 min, Vec3 max, int ax0, int ay0, int az0, int ax1, int ay1, int az1,
+	    int argb) {
+	Gizmos.line(corner(min, max, ax0, ay0, az0), corner(min, max, ax1, ay1, az1), argb, 1.0F);
+    }
+
+    private static Vec3 corner(Vec3 min, Vec3 max, int ax, int ay, int az) {
+	return new Vec3(ax == 0 ? min.x : max.x, ay == 0 ? min.y : max.y, az == 0 ? min.z : max.z);
     }
 
     /*

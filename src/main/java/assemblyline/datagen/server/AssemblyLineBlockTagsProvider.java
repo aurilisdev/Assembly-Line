@@ -6,8 +6,13 @@ import assemblyline.AssemblyLine;
 import assemblyline.registers.AssemblyLineBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import voltaic.common.block.BlockMachine;
 
@@ -17,6 +22,14 @@ public class AssemblyLineBlockTagsProvider extends BlockTagsProvider {
     // is gone along with the helper itself.
     public AssemblyLineBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
 	super(output, lookupProvider, AssemblyLine.ID);
+    }
+
+    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant appender keeps the
+    // value-based add(...) call sites below unchanged (same pattern as the other campaign mods).
+    @Override
+    protected ValueTagAppender<Block> tag(TagKey<Block> tag) {
+	return new ValueTagAppender<>(super.tag(tag),
+		value -> ResourceKey.create(Registries.BLOCK, BuiltInRegistries.BLOCK.getKey(value)));
     }
 
     @Override

@@ -4,11 +4,11 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import assemblyline.client.render.ALWorldText;
 import assemblyline.common.tile.TileCrate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Font.DisplayMode;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -27,7 +27,7 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
     }
 
     @Override
-    public void render(TileCrate tileCrate, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(TileCrate tileCrate, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	if (tileCrate.getCount() <= 0)
 	    return;
@@ -75,9 +75,9 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 	    Matrix4f matrix4f = matrixStackIn.last().pose();
 	    float f2 = -fontrenderer.width(displayNameIn) / 2.0f;
 	    // 1.21.8: the colour argument is ARGB and an alpha of 0 renders nothing, so the
-	    // label must be fully opaque to be visible.
-	    fontrenderer.drawInBatch(displayNameIn, f2, 0, 0xFFFFFFFF, false, matrix4f, bufferIn, DisplayMode.NORMAL, 0,
-		    combinedLightIn);
+	    // label must be fully opaque to be visible. MC 26.2: Font#drawInBatch is gone; world-space
+	    // text goes through ALWorldText onto the recorded buffer source (NS/Electro pattern).
+	    ALWorldText.drawInBatch(fontrenderer, displayNameIn, f2, 0, 0xFFFFFFFF, matrix4f, bufferIn, combinedLightIn);
 	    matrixStackIn.popPose();
 
 	    ItemStack stack = inv.getItem(0);

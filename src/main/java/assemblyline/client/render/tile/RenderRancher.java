@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.common.tile.TileRancher;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -22,7 +22,7 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
     }
 
     @Override
-    public void render(TileRancher rancher, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(TileRancher rancher, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	double progress = 0;
 	if (rancher.<ComponentElectrodynamic>requireComponent(IComponentType.Electrodynamic)

@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.TileBlockBreaker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -46,7 +46,7 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 
     @Override
     public void render(TileBlockBreaker breaker, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
+	    GeometryBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	Level level = breaker.getLevel();
 	if (level == null)
 	    return;
@@ -89,9 +89,11 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 	BlockPos offset = breaker.getBlockPos().relative(breaking);
 	BlockState state = level.getBlockState(offset);
 	PoseStack.Pose pose = matrixStackIn.last();
+	// MC 26.2: renderBuffers().crumblingBufferSource() is gone, but ModelBakery.DESTROY_TYPES
+	// survived as plain RenderTypes and the recording GeometryBufferSource accepts any render
+	// type - replaying routes the decal quads through the same submit-custom-geometry path.
 	VertexConsumer vertexconsumer1 = new SheetedDecalTextureGenerator(
-		Minecraft.getInstance().renderBuffers().crumblingBufferSource()
-			.getBuffer(ModelBakery.DESTROY_TYPES.get((int) (Math.min(breaker.progress.getValue(), 1) * 9))),
+		bufferIn.getBuffer(ModelBakery.DESTROY_TYPES.get((int) (Math.min(breaker.progress.getValue(), 1) * 9))),
 		pose, 1.0F);
 
 	matrixStackIn.translate(breaking.getStepX(), 0, breaking.getStepZ());

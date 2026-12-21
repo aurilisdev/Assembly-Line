@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,7 +37,9 @@ public class TileDetector extends GenericTile {
 	if (level.getBlockEntity(front) instanceof GenericTileConveyorBelt belt) {
 	    powered = belt.hasCargo();
 	} else if (component.getTicks() % 4 == 0) {
-	    powered = !level.getEntities(EntityType.ITEM, new AABB(front), entity -> !entity.getItem().isEmpty())
+	    // MC 26.2: the EntityType constants moved to EntityTypes and this query is typed by
+	    // class anyway - getEntitiesOfClass with ItemEntity keeps the predicate strongly typed.
+	    powered = !level.getEntitiesOfClass(ItemEntity.class, new AABB(front), entity -> !entity.getItem().isEmpty())
 		    .isEmpty();
 	} else {
 	    return;
