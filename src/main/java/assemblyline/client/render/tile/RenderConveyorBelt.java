@@ -26,6 +26,7 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
+import org.joml.Matrix4f;
 
 public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 
@@ -78,7 +79,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	if (type == ConveyorType.SLOPED_DOWN) {
 	    // The down ramp reuses the up ramp model, turned around.
 	    pose.translate(0, -1, 0);
-	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
+	    pose.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 180, 0)));
 	}
 	RenderingUtils.renderModel(
 		AssemblyLineClientRegister.standaloneModel(treadModel(tile, level, type, tile.isTreadMoving())),
@@ -150,7 +151,7 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	    RenderingUtils.prepareRotationalTileModel(tile, pose);
 	    if (type == ConveyorType.SLOPED_UP)
 		pose.translate(0, 0.4, 0);
-	    pose.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
+	    pose.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 180, 0)));
 	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, pose, buffer, light, overlay);
 	    pose.popPose();
 	}
@@ -168,14 +169,14 @@ public class RenderConveyorBelt extends AbstractTileRenderer<TileConveyorBelt> {
 	if (ramp) {
 	    int tilt = type == ConveyorType.SLOPED_UP ? 45 : -45;
 	    if (travel.getAxis() == Direction.Axis.X)
-		pose.mulPose(MathUtils.rotVectorQuaternionDeg(tilt * travel.getStepX(), MathUtils.ZP));
+		pose.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(tilt * travel.getStepX(), MathUtils.ZP)));
 	    else
-		pose.mulPose(MathUtils.rotVectorQuaternionDeg(-tilt * travel.getStepZ(), MathUtils.XP));
+		pose.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(-tilt * travel.getStepZ(), MathUtils.XP)));
 	}
 	pose.translate(0, blockItem ? CARGO_SCALE / 2 : CARGO_SCALE / 32, 0);
 	pose.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
 	if (!blockItem)
-	    pose.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN));
+	    pose.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90, MathUtils.XN)));
     }
 
     @Override

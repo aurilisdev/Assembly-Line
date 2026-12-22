@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
+import org.joml.Matrix4f;
 
 public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 
@@ -45,7 +46,7 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 		    ConveyorType.HORIZONTAL, travel);
 	    // A laid-flat sprite's local Z, not its Y, points up from the belt.
 	    if (travel.getAxis() == Direction.Axis.X)
-		pose.mulPose(MathUtils.rotVectorQuaternionDeg(90, blockItem ? MathUtils.YN : MathUtils.ZN));
+		pose.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90, blockItem ? MathUtils.YN : MathUtils.ZN)));
 	    renderItem(stack, ItemDisplayContext.NONE, light, overlay, pose, buffer, tile.getLevel(), 0);
 	    pose.popPose();
 	}

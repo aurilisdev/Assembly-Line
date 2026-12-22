@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
@@ -440,7 +441,7 @@ public class TileFarmer extends GenericTile {
 		    // then we check if it can be planted if the block becomes farmland
 		} else if (belowState.is(BlockTags.DIRT)) {
 		    level.setBlockAndUpdate(below, farmland);
-		    level.playSound(null, below, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+		    level.playSound(null, below, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		    electro.extractPower(
 			    TransferPack.joulesVoltage(AssemblyLineConfig.getInstance().FARMER_USAGE.getAsDouble()
 				    * powerUsageMultiplier.getValue(), electro.getVoltage()),
@@ -460,7 +461,7 @@ public class TileFarmer extends GenericTile {
 
 		} else if (belowState.is(BlockTags.DIRT) && isVanillaTillable(plantingContents)) {
 		    level.setBlockAndUpdate(below, farmland);
-		    level.playSound(null, below, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+		    level.playSound(null, below, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 		    level.setBlockAndUpdate(checkPos, block.defaultBlockState());
 		    level.playSound(null, checkPos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 1.0F, 1.0F);
 		    plantingContents.shrink(1);
@@ -477,14 +478,14 @@ public class TileFarmer extends GenericTile {
 	if (bonemeal.getItem() instanceof BoneMealItem && bonemeal.getCount() > 0) {
 	    if (fullGrowBonemeal.getValue()) {
 		while (bonemeal.getCount() > 0 && checkState.getBlock() instanceof BonemealableBlock bone
-			&& bone.isValidBonemealTarget(level, checkPos, checkState)) {
-		    bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState);
+			&& bone.isValidBonemealTarget(level, checkPos, checkState, BonemealSource.INTERACTION)) {
+		    bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState, BonemealSource.INTERACTION);
 		    bonemeal.shrink(1);
 		    checkState = level.getBlockState(checkPos);
 		}
 	    } else if (checkState.getBlock() instanceof BonemealableBlock bone
-		    && bone.isValidBonemealTarget(level, checkPos, checkState)) {
-		bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState);
+		    && bone.isValidBonemealTarget(level, checkPos, checkState, BonemealSource.INTERACTION)) {
+		bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState, BonemealSource.INTERACTION);
 		bonemeal.shrink(1);
 	    }
 	}

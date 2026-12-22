@@ -5,7 +5,7 @@ import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineItems;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -22,7 +22,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
     private static final NotCondition ELECTRO_NOT_LOADED = new NotCondition(ELECTRO_LOADED);
 
     @Override
-    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
+    public void addRecipes(RecipeOutput output, BootstrapContextAccess registries) {
 
 	ShapedCraftingRecipeBuilder
 		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.crate), 1, registries)
@@ -109,7 +109,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 
     }
 
-    public void addMachines(RecipeOutput output, HolderLookup.Provider registries) {
+    public void addMachines(RecipeOutput output, BootstrapContextAccess registries) {
 
 	ShapedCraftingRecipeBuilder
 		.start(AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.autocrafter), 1,

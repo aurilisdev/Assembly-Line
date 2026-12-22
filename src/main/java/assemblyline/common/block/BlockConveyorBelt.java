@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.serialization.MapCodec;
 
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
 import net.minecraft.core.BlockPos;
@@ -71,11 +70,6 @@ public class BlockConveyorBelt extends GenericEntityBlockWaterloggable {
     @Override
     public List<ItemStack> getDrops(BlockState state, Builder builder) {
 	return Arrays.asList(new ItemStack(this));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-	return MapCodec.unit(this);
     }
 
     @Override

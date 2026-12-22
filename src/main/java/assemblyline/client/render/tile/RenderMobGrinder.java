@@ -15,6 +15,7 @@ import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentElectrodynamic;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
+import org.joml.Matrix4f;
 
 public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
     public RenderMobGrinder(BlockEntityRendererProvider.Context context) {
@@ -35,10 +36,10 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
 		.standaloneModel(AssemblyLineClientRegister.MODEL_MOBGRINDERSIDEWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(grinder, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, 2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) -progress, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) -progress, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) -progress, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
@@ -46,10 +47,10 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
 
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(grinder, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, -2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) progress, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) progress, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) progress, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
@@ -59,10 +60,10 @@ public class RenderMobGrinder extends AbstractTileRenderer<TileMobGrinder> {
 		.standaloneModel(AssemblyLineClientRegister.MODEL_MOBGRINDERCENTERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(grinder, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, 0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) progress, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) progress, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) progress, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);

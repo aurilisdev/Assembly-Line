@@ -15,6 +15,7 @@ import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentElectrodynamic;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
+import org.joml.Matrix4f;
 
 public class RenderRancher extends AbstractTileRenderer<TileRancher> {
     public RenderRancher(BlockEntityRendererProvider.Context context) {
@@ -35,10 +36,10 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 		.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERLEFT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(9.0 / 16.0, 3 / 16.0, 2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) -progress - 50f, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) -progress - 50f, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) -progress - 50f, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
@@ -47,10 +48,10 @@ public class RenderRancher extends AbstractTileRenderer<TileRancher> {
 	ibakedmodel = AssemblyLineClientRegister.standaloneModel(AssemblyLineClientRegister.MODEL_RANCHERRIGHT);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(rancher, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 3 / 16.0, -2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) progress + 50f, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) progress + 50f, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) progress + 50f, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);

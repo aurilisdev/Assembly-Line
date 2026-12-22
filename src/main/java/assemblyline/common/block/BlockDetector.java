@@ -2,7 +2,6 @@ package assemblyline.common.block;
 
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.serialization.MapCodec;
 
 import assemblyline.common.tile.belt.TileDetector;
 import net.minecraft.core.BlockPos;
@@ -54,8 +53,4 @@ public class BlockDetector extends GenericEntityBlockWaterloggable {
 	return new TileDetector(pos, state);
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-	return MapCodec.unit(this);
-    }
 }

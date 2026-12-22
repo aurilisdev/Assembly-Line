@@ -41,17 +41,17 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 		    0.5 + dir.getStepZ() / 1.999);
 	    switch (dir) {
 	    case EAST:
-		matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, -90, 0));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, -90, 0)));
 		// matrixStackIn.mulPose(new Quaternion(0, -90, 0, true));
 		break;
 	    case NORTH:
 		break;
 	    case SOUTH:
-		matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 180, 0));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 180, 0)));
 		// matrixStackIn.mulPose(new Quaternion(0, 180, 0, true));
 		break;
 	    case WEST:
-		matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 90, 0));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 90, 0)));
 		// matrixStackIn.mulPose(new Quaternion(0, 90, 0, true));
 		break;
 	    default:
@@ -82,23 +82,23 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 
 	    ItemStack stack = inv.getItem(0);
 	    matrixStackIn.pushPose();
-	    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-180, MathUtils.YP));
+	    matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(-180, MathUtils.YP)));
 	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(-180));
 
 	    if (dir == Direction.NORTH)
 		matrixStackIn.translate(-1, 0, 0);
 	    if (dir == Direction.EAST) {
 		matrixStackIn.translate(-1, 0, -1);
-		matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-90, MathUtils.YP));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(-90, MathUtils.YP)));
 		// matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(-90));
 	    }
 	    if (dir == Direction.SOUTH) {
 		matrixStackIn.translate(0, 0, -1);
-		matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-180, MathUtils.YP));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(-180, MathUtils.YP)));
 		// matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(-180));
 	    }
 	    if (dir == Direction.WEST)
-		matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90, MathUtils.YP));
+		matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90, MathUtils.YP)));
 	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(90));
 
 	    matrixStackIn.translate(0.5, 0.6, 0);

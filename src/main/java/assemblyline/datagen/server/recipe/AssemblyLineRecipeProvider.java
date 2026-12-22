@@ -1,55 +1,30 @@
 package assemblyline.datagen.server.recipe;
 
-import java.util.concurrent.CompletableFuture;
-
 import assemblyline.datagen.server.recipe.vanilla.AssemblyLineCraftingTableRecipes;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import voltaic.datagen.utils.server.recipe.BaseRecipeProvider;
 
 /**
- * MC 1.21.4 port.
+ * MC 26.3 port (mirrors BallistixRecipeProvider).
  *
- * RecipeProvider is no longer a DataProvider, so DataGenerators can no longer
- * hand it to addProvider directly. RecipeProvider.Runner is the DataProvider
- * now: it owns the PackOutput and creates the real provider once the registry
- * lookup future completes. This mirrors NeoForge's own
- * NeoForgeRecipeProvider.Runner and the Voltaic / Electrodynamics / Nuclear
+ * RecipeProvider.Runner is gone and providers are no longer DataProviders - the datapack
+ * registry gatherer builds this one via .recipe(...) with the recipe and advancement
+ * bootstrap contexts, wired in assemblyline.datagen.DataGenerators. The generator list
+ * lives directly in addRecipes(), exactly like the Voltaic / Electrodynamics / Nuclear
  * Science / Modular Forcefields / Ballistix ports.
- *
- * The generator list moved into the inner provider, because BaseRecipeProvider
- * already owns generators plus the registries/output those
- * AbstractRecipeGenerator instances need.
  */
-public class AssemblyLineRecipeProvider extends RecipeProvider.Runner {
+public class AssemblyLineRecipeProvider extends BaseRecipeProvider {
 
-    public AssemblyLineRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-	super(output, lookupProvider);
-    }
-
-    @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-	return new AssemblyLineRecipes(registries, output);
-    }
-
-    @Override
-    public String getName() {
-	return "Assembly Line Recipes";
-    }
-
-    private static class AssemblyLineRecipes extends BaseRecipeProvider {
-
-	protected AssemblyLineRecipes(HolderLookup.Provider registries, RecipeOutput output) {
-	    super(registries, output);
+	public AssemblyLineRecipeProvider(BootstrapContext<Recipe<?>> recipes,
+		BootstrapContext<Advancement> advancements) {
+		super(recipes, advancements);
 	}
 
 	@Override
 	public void addRecipes() {
-	    generators.add(new AssemblyLineCraftingTableRecipes());
+		generators.add(new AssemblyLineCraftingTableRecipes());
 	}
-
-    }
 
 }

@@ -32,6 +32,7 @@ import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentTickable;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
+import org.joml.Matrix4f;
 
 public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
     // MC 26.1: per-instance mutable state for the breaking overlay, mirroring vanilla's
@@ -61,10 +62,10 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 		.standaloneModel(AssemblyLineClientRegister.MODEL_BLOCKBREAKERWHEEL);
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, 2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) -progress, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) -progress, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) -progress, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
@@ -72,10 +73,10 @@ public class RenderBlockBreaker extends AbstractTileRenderer<TileBlockBreaker> {
 
 	matrixStackIn.pushPose();
 	RenderingUtils.prepareRotationalTileModel(breaker, matrixStackIn);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, 0, 90));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, 0, 90)));
 	// matrixStackIn.mulPose(new Quaternion(0, 0, 90, true));
 	matrixStackIn.translate(1.0 / 16.0, 6.0 / 16.0, -2.5 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg((float) progress, 0, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg((float) progress, 0, 0)));
 	// matrixStackIn.mulPose(new Quaternion((float) progress, 0, 0, true));
 	RenderingUtils.renderModel(ibakedmodel, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, combinedLightIn,
 		combinedOverlayIn);
