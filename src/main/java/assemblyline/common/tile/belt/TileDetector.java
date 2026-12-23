@@ -37,9 +37,12 @@ public class TileDetector extends GenericTile {
 	if (level.getBlockEntity(front) instanceof GenericTileConveyorBelt belt) {
 	    powered = belt.hasCargo();
 	} else if (component.getTicks() % 4 == 0) {
-	    // MC 26.2: the EntityType constants moved to EntityTypes and this query is typed by
-	    // class anyway - getEntitiesOfClass with ItemEntity keeps the predicate strongly typed.
-	    powered = !level.getEntitiesOfClass(ItemEntity.class, new AABB(front), entity -> !entity.getItem().isEmpty())
+	    // MC 26.2: the EntityType constants moved to EntityTypes and this query is
+	    // typed by
+	    // class anyway - getEntitiesOfClass with ItemEntity keeps the predicate
+	    // strongly typed.
+	    powered = !level
+		    .getEntitiesOfClass(ItemEntity.class, new AABB(front), entity -> !entity.getItem().isEmpty())
 		    .isEmpty();
 	} else {
 	    return;

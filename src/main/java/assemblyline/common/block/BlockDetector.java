@@ -2,7 +2,6 @@ package assemblyline.common.block;
 
 import org.jspecify.annotations.Nullable;
 
-
 import assemblyline.common.tile.belt.TileDetector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,11 +9,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import voltaic.common.block.states.VoltaicBlockStates;
@@ -24,8 +22,8 @@ public class BlockDetector extends GenericEntityBlockWaterloggable {
 
     public BlockDetector(Identifier id) {
 	super(Properties.ofFullCopy(Blocks.IRON_BLOCK).setId(ResourceKey.create(Registries.BLOCK, id)).strength(3.5F)
-		.sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
-	registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.FACING, Direction.NORTH));
+		.sound(BlockSoundSets.METAL).requiresCorrectToolForDrops().noOcclusion());
+	registerDefaultState(defaultBlockState().setValue(VoltaicBlockStates.FACING, Direction.NORTH));
     }
 
     @Override

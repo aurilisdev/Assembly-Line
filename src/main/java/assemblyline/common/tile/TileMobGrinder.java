@@ -123,8 +123,7 @@ public class TileMobGrinder extends TileOutlineArea {
 		continue;
 	    }
 
-	    electro.joules(
-		    electro.getJoulesStored() - AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble());
+	    electro.joules(electro.getJoulesStored() - AssemblyLineConfig.getInstance().MOBGRINDER_USAGE.getAsDouble());
 
 	    entity.setData(AssemblyLineAttachmentTypes.GRINDER_KILLED_MOB, getBlockPos());
 

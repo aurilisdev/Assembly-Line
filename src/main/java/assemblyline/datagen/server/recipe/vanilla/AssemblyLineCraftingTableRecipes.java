@@ -5,8 +5,8 @@ import assemblyline.common.block.subtype.SubtypeAssemblyMachine;
 import assemblyline.registers.AssemblyLineItems;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
@@ -37,7 +37,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('B', Items.IRON_BARS)
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.complete(AssemblyLine.ID, "crate_small", output);
 
@@ -49,7 +49,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('S', AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.crate))
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.complete(AssemblyLine.ID, "crate_medium", output);
 
@@ -61,7 +61,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('M', AssemblyLineItems.ITEMS_ASSEMBLYMACHINE.getValue(SubtypeAssemblyMachine.cratemedium))
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.complete(AssemblyLine.ID, "crate_large", output);
 
@@ -125,7 +125,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('B', VoltaicTags.Items.CIRCUITS_BASIC)
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.addKey('T', Items.CRAFTING_TABLE)
 		//
@@ -151,7 +151,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('B', Tags.Items.DUSTS_REDSTONE)
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.addKey('T', Items.CRAFTING_TABLE)
 		//
@@ -205,7 +205,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("CMC")
 		//
-		.addKey('C', Tags.Items.COBBLESTONES)
+		.addKey('C', Tags.BlockItems.COBBLESTONES.item())
 		//
 		.addKey('P', Items.IRON_PICKAXE)
 		//
@@ -227,7 +227,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("CMC")
 		//
-		.addKey('C', Tags.Items.COBBLESTONES)
+		.addKey('C', Tags.BlockItems.COBBLESTONES.item())
 		//
 		.addKey('P', Items.IRON_PICKAXE)
 		//
@@ -249,7 +249,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("CMC")
 		//
-		.addKey('C', Tags.Items.COBBLESTONES)
+		.addKey('C', Tags.BlockItems.COBBLESTONES.item())
 		//
 		.addKey('P', Items.PISTON)
 		//
@@ -271,7 +271,7 @@ public class AssemblyLineCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("CMC")
 		//
-		.addKey('C', Tags.Items.COBBLESTONES)
+		.addKey('C', Tags.BlockItems.COBBLESTONES.item())
 		//
 		.addKey('P', Items.PISTON)
 		//

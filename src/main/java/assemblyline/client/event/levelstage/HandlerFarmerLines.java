@@ -35,12 +35,16 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
 	if (farmerLines.isEmpty())
 	    return;
 
-	// MC 26.2: MultiBufferSource, ShapeRenderer and Minecraft#renderBuffers are gone and the
-	// level-stage handlers expose no submit collector, so the outlines go through the per-frame
-	// gizmo pipeline (same substitution Ballistix's HandlerDetectorLines makes). Gizmos are
-	// world-space, which drops the old camera translation; each edge keeps its per-box colour
+	// MC 26.2: MultiBufferSource, ShapeRenderer and Minecraft#renderBuffers are
+	// gone and the
+	// level-stage handlers expose no submit collector, so the outlines go through
+	// the per-frame
+	// gizmo pipeline (same substitution Ballistix's HandlerDetectorLines makes).
+	// Gizmos are
+	// world-space, which drops the old camera translation; each edge keeps its
+	// per-box colour
 	// at the original 1 px line width.
-	try (var ignored = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
+	try (var _ = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
 	    for (Entry<BlockPos, Pair<Color[], List<AABB>>> en : farmerLines.entrySet()) {
 		Color[] rgbaValues = en.getValue().getFirst();
 		List<AABB> lines = en.getValue().getSecond();
@@ -71,7 +75,10 @@ public class HandlerFarmerLines extends AbstractLevelStageHandler {
 
     }
 
-    /** Draws one AABB edge; the axis flags pick which min/max corner each endpoint uses. */
+    /**
+     * Draws one AABB edge; the axis flags pick which min/max corner each endpoint
+     * uses.
+     */
     private static void outlineEdge(Vec3 min, Vec3 max, int ax0, int ay0, int az0, int ax1, int ay1, int az1,
 	    int argb) {
 	Gizmos.line(corner(min, max, ax0, ay0, az0), corner(min, max, ax1, ay1, az1), argb, 1.0F);

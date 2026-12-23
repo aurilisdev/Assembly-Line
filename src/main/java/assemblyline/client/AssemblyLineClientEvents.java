@@ -41,15 +41,21 @@ public class AssemblyLineClientEvents {
      * pattern as Ballistix, Electrodynamics and Nuclear-Science client events. See
      * PORTING_NOTES_1.21.8.md.
      */
-    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped; AfterTranslucentParticles is
-    // the next stage after translucent blocks (same substitution as Ballistix/Electrodynamics).
+    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped;
+    // AfterTranslucentParticles is
+    // the next stage after translucent blocks (same substitution as
+    // Ballistix/Electrodynamics).
     @SubscribeEvent
     public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTranslucentParticles event) {
 	// MC 1.21.11 removed the camera, culling frustum, render tick and delta tracker
-	// from RenderLevelStageEvent. The camera comes from the game renderer; the culling
-	// frustum is rebuilt with vanilla's view-rotation matrix and the render state's actual
-	// frame projection matrix (GameRenderer#getProjectionMatrix is gone in MC 26.1), so
-	// no options-FOV widening is required. The render tick passes world game time and the
+	// from RenderLevelStageEvent. The camera comes from the game renderer; the
+	// culling
+	// frustum is rebuilt with vanilla's view-rotation matrix and the render state's
+	// actual
+	// frame projection matrix (GameRenderer#getProjectionMatrix is gone in MC
+	// 26.1), so
+	// no options-FOV widening is required. The render tick passes world game time
+	// and the
 	// delta tracker the frame tracker; the line handlers read neither. See
 	// PORTING_NOTES_1.21.11.md.
 	PoseStack poseStack = event.getPoseStack();

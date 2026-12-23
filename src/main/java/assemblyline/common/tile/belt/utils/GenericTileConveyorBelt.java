@@ -31,7 +31,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import voltaic.common.tags.VoltaicTags;
@@ -216,8 +218,8 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 
     private static boolean hasInventoryAt(Level level, BlockPos pos, Direction face) {
 	BlockEntity entity = level.getBlockEntity(pos);
-	return entity != null && !(entity instanceof GenericTileConveyorBelt) && level
-		.getCapability(Capabilities.Item.BLOCK, pos, entity.getBlockState(), entity, face) != null;
+	return entity != null && !(entity instanceof GenericTileConveyorBelt)
+		&& level.getCapability(Capabilities.Item.BLOCK, pos, entity.getBlockState(), entity, face) != null;
     }
 
     /**
@@ -406,16 +408,16 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 		ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, route.next(),
 			target.getBlockState(), target, route.dir().getOpposite());
 		if (handler == null)
-			return;
+		    return;
 		// MC 1.21.11: insert through the transfer API; the default method spreads
 		// across the slots exactly like the old per-slot insertItem loop did.
 		int inserted;
 		try (Transaction transaction = Transaction.openRoot()) {
-			inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
-			transaction.commit();
+		    inserted = handler.insert(ItemResource.of(stack), stack.getCount(), transaction);
+		    transaction.commit();
 		}
-		if (inserted < stack.getCount())
-			setItemOnBelt(cargo, stack.copyWithCount(stack.getCount() - inserted));
+		if (inserted > 0)
+		    setItemOnBelt(cargo, stack.copyWithCount(stack.getCount() - inserted));
 	    }
 	}
     }
@@ -531,42 +533,42 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	if (inventory == null)
 	    return;
 	ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, inventory.getBlockPos(),
-			inventory.getBlockState(), inventory, getDirectionForLast().getOpposite());
+		inventory.getBlockState(), inventory, getDirectionForLast().getOpposite());
 	if (handler == null)
-		return;
+	    return;
 
 	for (int slot = 0; slot < handler.size(); slot++) {
-		long have = handler.getAmountAsLong(slot);
-		if (have <= 0)
-			continue;
-		ItemResource resource = handler.getResource(slot);
-		if (resource.isEmpty())
-			continue;
-		// MC 1.21.11: a single bounded extract replaces the old preview-then-extract
-		// pair; the cap keeps one stack unit per pull, like before.
-		ItemStack preview = resource.toStack((int) Math.min(have, Integer.MAX_VALUE));
-		int taken;
+	    long have = handler.getAmountAsLong(slot);
+	    if (have <= 0)
+		continue;
+	    ItemResource resource = handler.getResource(slot);
+	    if (resource.isEmpty())
+		continue;
+	    // MC 1.21.11: a single bounded extract replaces the old preview-then-extract
+	    // pair; the cap keeps one stack unit per pull, like before.
+	    ItemStack preview = resource.toStack((int) Math.min(have, Integer.MAX_VALUE));
+	    int taken;
+	    try (Transaction transaction = Transaction.openRoot()) {
+		taken = handler.extract(slot, resource, (int) Math.min(Math.min(have, 64L), preview.getMaxStackSize()),
+			transaction);
+		transaction.commit();
+	    }
+	    if (taken <= 0)
+		continue;
+	    ItemStack extracted = resource.toStack(taken);
+	    // Whatever the belt didn't take goes back, or is dropped if the inventory
+	    // refuses it.
+	    ItemStack accepted = addItemOnBelt(extracted, entry);
+	    if (accepted.getCount() < extracted.getCount()) {
+		ItemStack left = extracted.copyWithCount(extracted.getCount() - accepted.getCount());
+		int inserted;
 		try (Transaction transaction = Transaction.openRoot()) {
-			taken = handler.extract(slot, resource,
-				(int) Math.min(Math.min(have, 64L), preview.getMaxStackSize()), transaction);
-			transaction.commit();
+		    inserted = handler.insert(slot, ItemResource.of(left), left.getCount(), transaction);
+		    transaction.commit();
 		}
-		if (taken <= 0)
-			continue;
-		ItemStack extracted = resource.toStack(taken);
-		// Whatever the belt didn't take goes back, or is dropped if the inventory
-		// refuses it.
-		ItemStack accepted = addItemOnBelt(extracted, entry);
-		if (accepted.getCount() < extracted.getCount()) {
-			ItemStack left = extracted.copyWithCount(extracted.getCount() - accepted.getCount());
-			int inserted;
-			try (Transaction transaction = Transaction.openRoot()) {
-				inserted = handler.insert(slot, ItemResource.of(left), left.getCount(), transaction);
-				transaction.commit();
-			}
-			if (inserted < left.getCount())
-				Containers.dropItemStack(level, entry.x(), entry.y(), entry.z(),
-					left.copyWithCount(left.getCount() - inserted));
+		if (inserted < left.getCount())
+		    Containers.dropItemStack(level, entry.x(), entry.y(), entry.z(),
+			    left.copyWithCount(left.getCount() - inserted));
 	    }
 	    break;
 	}
@@ -586,8 +588,8 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	if (slot < 0)
 	    return ItemStack.EMPTY;
 
-	ItemStack accepted = stack.copyWithCount(
-		Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), CARGO_SLOT_LIMIT)));
+	ItemStack accepted = stack
+		.copyWithCount(Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), CARGO_SLOT_LIMIT)));
 	location(slot).setValue(entry);
 	receivedTick[slot] = level == null ? Long.MIN_VALUE : level.getGameTime();
 	renderDirection[slot] = null;
@@ -736,51 +738,94 @@ public abstract class GenericTileConveyorBelt extends GenericTile {
 	return false;
     }
 
+    private record CargoSnapshot(ItemStack stack, Location at, long received, @Nullable Direction dir, float stepX,
+	    float stepY, float stepZ) {
+    }
+
+    // A simulated transfer can empty a slot and refill it at the entry. Restore
+    // its position and movement as well as its stack if the transaction aborts.
+    private final class CargoJournal extends SnapshotJournal<CargoSnapshot> {
+	private final int slot;
+
+	CargoJournal(int slot) {
+	    this.slot = slot;
+	}
+
+	@Override
+	protected CargoSnapshot createSnapshot() {
+	    return new CargoSnapshot(getItemOnBelt(slot).copy(), new Location(location(slot).getValue()),
+		    receivedTick[slot], renderDirection[slot], renderStepX[slot], renderStepY[slot], renderStepZ[slot]);
+	}
+
+	@Override
+	protected void revertToSnapshot(@SuppressWarnings("null") CargoSnapshot snapshot) {
+	    location(slot).setValue(snapshot.at());
+	    receivedTick[slot] = snapshot.received();
+	    renderDirection[slot] = snapshot.dir();
+	    renderStepX[slot] = snapshot.stepX();
+	    renderStepY[slot] = snapshot.stepY();
+	    renderStepZ[slot] = snapshot.stepZ();
+	    setItemOnBelt(slot, snapshot.stack());
+	}
+    }
+
     private final ResourceHandler<ItemResource> cargoHandler = new ResourceHandler<>() {
+	private final CargoJournal[] journals = new CargoJournal[CARGO_CAPACITY];
+
+	private void snapshot(int slot, TransactionContext transaction) {
+	    if (journals[slot] == null)
+		journals[slot] = new CargoJournal(slot);
+	    journals[slot].updateSnapshots(transaction);
+	}
+
 	@Override
 	public int size() {
-		return CARGO_CAPACITY;
+	    return CARGO_CAPACITY;
 	}
 
 	@Override
 	public ItemResource getResource(int slot) {
-		return ItemResource.of(getItemOnBelt(slot));
+	    return ItemResource.of(getItemOnBelt(slot));
 	}
 
 	@Override
 	public long getAmountAsLong(int slot) {
-		return getItemOnBelt(slot).getCount();
+	    return getItemOnBelt(slot).getCount();
 	}
 
 	@Override
-	public long getCapacityAsLong(int slot, ItemResource resource) {
-		return CARGO_SLOT_LIMIT;
+	public long getCapacityAsLong(int slot, @SuppressWarnings("null") ItemResource resource) {
+	    return resource.isEmpty() ? CARGO_SLOT_LIMIT : Math.min(CARGO_SLOT_LIMIT, resource.getMaxStackSize());
 	}
 
 	@Override
-	public boolean isValid(int slot, ItemResource resource) {
-		return !resource.isEmpty();
+	public boolean isValid(int slot, @SuppressWarnings("null") ItemResource resource) {
+	    return !resource.isEmpty();
 	}
 
 	@Override
-	public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
-		if (resource.isEmpty() || amount <= 0)
-			return 0;
-		Location entry = getDefaultItemLocation(true);
-		if (freeCargoAt(entry) != slot)
-			return 0;
-		ItemStack accepted = addItemOnBelt(resource.toStack(), entry);
-		return Math.min(accepted.getCount(), amount);
+	public int insert(int slot, @SuppressWarnings("null") ItemResource resource, int amount, TransactionContext transaction) {
+	    TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+	    if (amount == 0)
+		return 0;
+	    Location entry = getDefaultItemLocation(true);
+	    if (freeCargoAt(entry) != slot)
+		return 0;
+	    snapshot(slot, transaction);
+	    int count = Math.min(amount, getCapacityAsInt(slot, resource));
+	    return addItemOnBelt(resource.toStack(count), entry).getCount();
 	}
 
 	@Override
-	public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
-		ItemStack stack = getItemOnBelt(slot);
-		if (amount <= 0 || stack.isEmpty())
-			return 0;
-		int count = Math.min(amount, stack.getCount());
-		setItemOnBelt(slot, stack.copyWithCount(stack.getCount() - count));
-		return count;
+	public int extract(int slot, @SuppressWarnings("null") ItemResource resource, int amount, TransactionContext transaction) {
+	    TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+	    ItemStack stack = getItemOnBelt(slot);
+	    if (amount == 0 || !resource.matches(stack))
+		return 0;
+	    snapshot(slot, transaction);
+	    int count = Math.min(amount, stack.getCount());
+	    setItemOnBelt(slot, stack.copyWithCount(stack.getCount() - count));
+	    return count;
 	}
     };
 

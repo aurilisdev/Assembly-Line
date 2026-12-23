@@ -15,7 +15,7 @@ import voltaic.prefab.utilities.BlockEntityUtils;
 public class AssemblyLineAttachmentTypes {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister
-	    .create(NeoForgeRegistries.ATTACHMENT_TYPES, AssemblyLine.ID);
+	    .create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, AssemblyLine.ID);
 
     /*
      * 1.21.8: AttachmentType.Builder.serialize no longer accepts a bare Codec<T> -
@@ -34,7 +34,7 @@ public class AssemblyLineAttachmentTypes {
 			}
 
 			@Override
-			public boolean write(BlockPos attachment, ValueOutput output) {
+			public boolean write(@SuppressWarnings("null") BlockPos attachment, ValueOutput output) {
 			    output.store("pos", BlockPos.CODEC, attachment);
 			    return true;
 			}

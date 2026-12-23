@@ -8,7 +8,6 @@ import assemblyline.client.render.ALWorldText;
 import assemblyline.common.tile.TileCrate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentInventory;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -75,9 +75,12 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 	    Matrix4f matrix4f = matrixStackIn.last().pose();
 	    float f2 = -fontrenderer.width(displayNameIn) / 2.0f;
 	    // 1.21.8: the colour argument is ARGB and an alpha of 0 renders nothing, so the
-	    // label must be fully opaque to be visible. MC 26.2: Font#drawInBatch is gone; world-space
-	    // text goes through ALWorldText onto the recorded buffer source (NS/Electro pattern).
-	    ALWorldText.drawInBatch(fontrenderer, displayNameIn, f2, 0, 0xFFFFFFFF, matrix4f, bufferIn, combinedLightIn);
+	    // label must be fully opaque to be visible. MC 26.2: Font#drawInBatch is gone;
+	    // world-space
+	    // text goes through ALWorldText onto the recorded buffer source (NS/Electro
+	    // pattern).
+	    ALWorldText.drawInBatch(fontrenderer, displayNameIn, f2, 0, 0xFFFFFFFF, matrix4f, bufferIn,
+		    combinedLightIn);
 	    matrixStackIn.popPose();
 
 	    ItemStack stack = inv.getItem(0);
@@ -108,9 +111,10 @@ public class RenderCrate extends AbstractTileRenderer<TileCrate> {
 		matrixStackIn.scale(0.4f, 0.4f, 0.4f);
 	    }
 
-	    // MC 1.21.11 removed ItemRenderer#renderStatic; the base class records and submits an equivalent item render state.
-	    renderItem(stack, ItemDisplayContext.NONE, 0xF000F0,
-		    combinedOverlayIn, matrixStackIn, bufferIn, tileCrate.getLevel(), 0);
+	    // MC 1.21.11 removed ItemRenderer#renderStatic; the base class records and
+	    // submits an equivalent item render state.
+	    renderItem(stack, ItemDisplayContext.NONE, 0xF000F0, combinedOverlayIn, matrixStackIn, bufferIn,
+		    tileCrate.getLevel(), 0);
 	    matrixStackIn.popPose();
 	}
     }

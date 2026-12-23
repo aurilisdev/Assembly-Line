@@ -24,10 +24,12 @@ public final class AssemblyLine {
     public static final String NAME = "Assembly Line";
 
     public AssemblyLine(IEventBus bus, ModContainer container) {
-	container.registerConfig(ModConfig.Type.LOCAL, AssemblyLineConfig.getInstance().SPEC, "assemblyline-local.toml");
+	container.registerConfig(ModConfig.Type.LOCAL, AssemblyLineConfig.getInstance().SPEC,
+		"assemblyline-local.toml");
 	// MC 1.21.9 turned the FMLEnvironment.dist field into a getter.
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+	    assemblyline.client.AssemblyLineClientRegister.registerClientRegistries(bus);
 	}
 	AssemblyLineVoxelShapes.init();
 	UnifiedAssemblyLineRegister.register(bus);

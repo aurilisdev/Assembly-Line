@@ -1,12 +1,13 @@
 package assemblyline.client.render.tile;
 
+import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import assemblyline.client.AssemblyLineClientRegister;
 import assemblyline.common.tile.belt.TileSorterBelt;
 import assemblyline.common.tile.belt.utils.ConveyorType;
 import assemblyline.common.tile.belt.utils.GenericTileConveyorBelt;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
@@ -15,9 +16,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
-import org.joml.Matrix4f;
 
 public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 
@@ -26,8 +27,8 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
     }
 
     @Override
-    public void render(TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn,
-	    GeometryBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
+    public void render(TileSorterBelt tile, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
+	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 	renderCargo(tile, partialTicks, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
 	renderTread(tile, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn);
     }
@@ -46,7 +47,8 @@ public class RenderSorterBelt extends AbstractTileRenderer<TileSorterBelt> {
 		    ConveyorType.HORIZONTAL, travel);
 	    // A laid-flat sprite's local Z, not its Y, points up from the belt.
 	    if (travel.getAxis() == Direction.Axis.X)
-		pose.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90, blockItem ? MathUtils.YN : MathUtils.ZN)));
+		pose.mulPose(new Matrix4f()
+			.set(MathUtils.rotVectorQuaternionDeg(90, blockItem ? MathUtils.YN : MathUtils.ZN)));
 	    renderItem(stack, ItemDisplayContext.NONE, light, overlay, pose, buffer, tile.getLevel(), 0);
 	    pose.popPose();
 	}

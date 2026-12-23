@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import assemblyline.common.tile.TileFarmer;
 import net.minecraft.client.Minecraft;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -14,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 
 public class RenderFarmer extends AbstractTileRenderer<TileFarmer> {

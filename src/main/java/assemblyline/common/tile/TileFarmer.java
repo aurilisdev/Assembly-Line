@@ -3,6 +3,7 @@ package assemblyline.common.tile;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -12,6 +13,7 @@ import assemblyline.common.settings.AssemblyLineConfig;
 import assemblyline.registers.AssemblyLineTiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -228,9 +230,9 @@ public class TileFarmer extends GenericTile {
 	BlockState checkState = level.getBlockState(checkPos);
 	Block checkBlock = checkState.getBlock();
 	if (checkBlock instanceof CropBlock crop && crop.isMaxAge(checkState)) {
-	    breakBlock(checkState, level, checkPos, inv, SoundEvents.CROP_BREAK);
+	    breakBlock(checkState, level, checkPos, inv, Optional.of(SoundEvents.CROP_BREAK));
 	} else if (checkState.is(Blocks.PUMPKIN) || checkState.is(Blocks.MELON)) {
-	    breakBlock(checkState, level, checkPos, inv, SoundEvents.WOOD_BREAK);
+	    breakBlock(checkState, level, checkPos, inv, SoundEvents.WOOD.breakSound());
 	} else if (checkBlock instanceof CactusBlock || checkBlock instanceof SugarCaneBlock) {
 	    BlockPos above = checkPos.above();
 	    List<BlockPos> positions = new ArrayList<>();
@@ -244,14 +246,14 @@ public class TileFarmer extends GenericTile {
 		currPos = positions.get(i);
 		currState = level.getBlockState(currPos);
 		if (checkBlock instanceof CactusBlock) {
-		    breakBlock(currState, level, currPos, inv, SoundEvents.WOOL_BREAK);
+		    breakBlock(currState, level, currPos, inv, SoundEvents.WOOL.breakSound());
 		} else {
-		    breakBlock(currState, level, currPos, inv, SoundEvents.GRASS_BREAK);
+		    breakBlock(currState, level, currPos, inv, SoundEvents.GRASS.breakSound());
 		}
 	    }
 	} else if (checkBlock instanceof NetherWartBlock
 		&& checkState.getValue(NetherWartBlock.AGE).intValue() == NetherWartBlock.MAX_AGE) {
-	    breakBlock(checkState, level, checkPos, inv, SoundEvents.NETHER_WART_BREAK);
+	    breakBlock(checkState, level, checkPos, inv, Optional.of(SoundEvents.NETHER_WART_BREAK));
 	} else if (checkState.is(BlockTags.LOGS)) {
 	    handleTree(level, checkPos, inv);
 	} else if (checkState.is(Blocks.BAMBOO_SAPLING)) {
@@ -266,7 +268,7 @@ public class TileFarmer extends GenericTile {
 	    for (int i = positions.size() - 1; i >= 0; i--) {
 		currPos = positions.get(i);
 		currState = level.getBlockState(currPos);
-		breakBlock(currState, level, currPos, inv, SoundEvents.GRASS_BREAK);
+		breakBlock(currState, level, currPos, inv, SoundEvents.GRASS.breakSound());
 	    }
 	} else if (checkState.getBlock() instanceof ChorusPlantBlock) {
 	    handleChorusTree(level, checkPos, inv);
@@ -319,11 +321,11 @@ public class TileFarmer extends GenericTile {
 	validBlocks.sort((pos1, pos2) -> pos2.getY() - pos1.getY());
 
 	for (BlockPos pos : chorusFlowerSet) {
-	    breakBlock(world.getBlockState(pos), world, pos, inv, SoundEvents.WOOD_BREAK);
+	    breakBlock(world.getBlockState(pos), world, pos, inv, SoundEvents.WOOD.breakSound());
 	}
 
 	for (BlockPos pos : validBlocks) {
-	    breakBlock(world.getBlockState(pos), world, pos, inv, SoundEvents.WOOD_BREAK);
+	    breakBlock(world.getBlockState(pos), world, pos, inv, SoundEvents.WOOD.breakSound());
 	}
 
     }
@@ -336,7 +338,7 @@ public class TileFarmer extends GenericTile {
 
 	BlockState currState = world.getBlockState(checkPos);
 	breakBlock(currState, world, checkPos, inv,
-		currState.is(BlockTags.LEAVES) ? SoundEvents.GRASS_BREAK : SoundEvents.WOOD_BREAK);
+		currState.is(BlockTags.LEAVES) ? SoundEvents.GRASS.breakSound() : SoundEvents.WOOD.breakSound());
 
 	while (!toScan.isEmpty()) {
 	    BlockPos itemPos = toScan.remove();
@@ -356,15 +358,15 @@ public class TileFarmer extends GenericTile {
 		if (currState.is(BlockTags.LOGS) || isLeaves) {
 		    toScan.add(currPos);
 		    breakBlock(currState, world, currPos, inv,
-			    isLeaves ? SoundEvents.GRASS_BREAK : SoundEvents.WOOD_BREAK);
+			    isLeaves ? SoundEvents.GRASS.breakSound() : SoundEvents.WOOD.breakSound());
 		}
 	    }
 	}
     }
 
     private static void breakBlock(BlockState checkState, Level world, BlockPos checkPos, ComponentInventory inv,
-	    SoundEvent event) {
-	List<ItemStack> drops = Block.getDrops(checkState, (ServerLevel) world, checkPos, null);
+	    Optional<Holder<SoundEvent>> event) {
+	List<ItemStack> drops = Block.getDrops(checkState, (ServerLevel) world, checkPos, null, null, ItemStack.EMPTY);
 	if (checkState.is(Blocks.CHORUS_FLOWER)) {
 	    drops.add(new ItemStack(Blocks.CHORUS_FLOWER));
 	}
@@ -411,7 +413,7 @@ public class TileFarmer extends GenericTile {
 
 	// world.setBlock(checkPos, Blocks.AIR.defaultBlockState(), 3);
 	world.destroyBlock(checkPos, false);
-	world.playSound(null, checkPos, event, SoundSource.BLOCKS, 1.0F, 1.0F);
+	event.ifPresent(sound -> world.playSound(null, checkPos, sound, SoundSource.BLOCKS, 1.0F, 1.0F));
     }
 
     private void handlePlanting(Level level, BlockPos checkPos, int quadrant) {
@@ -479,13 +481,15 @@ public class TileFarmer extends GenericTile {
 	    if (fullGrowBonemeal.getValue()) {
 		while (bonemeal.getCount() > 0 && checkState.getBlock() instanceof BonemealableBlock bone
 			&& bone.isValidBonemealTarget(level, checkPos, checkState, BonemealSource.INTERACTION)) {
-		    bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState, BonemealSource.INTERACTION);
+		    bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState,
+			    BonemealSource.INTERACTION);
 		    bonemeal.shrink(1);
 		    checkState = level.getBlockState(checkPos);
 		}
 	    } else if (checkState.getBlock() instanceof BonemealableBlock bone
 		    && bone.isValidBonemealTarget(level, checkPos, checkState, BonemealSource.INTERACTION)) {
-		bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState, BonemealSource.INTERACTION);
+		bone.performBonemeal((ServerLevel) level, level.getRandom(), checkPos, checkState,
+			BonemealSource.INTERACTION);
 		bonemeal.shrink(1);
 	    }
 	}

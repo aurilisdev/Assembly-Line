@@ -23,15 +23,16 @@ import assemblyline.registers.AssemblyLineTiles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import voltaic.client.guidebook.ScreenGuidebook;
+
 @EventBusSubscriber(modid = AssemblyLine.ID, value = { Dist.CLIENT })
 public class AssemblyLineClientRegister {
 
@@ -130,15 +131,39 @@ public class AssemblyLineClientRegister {
 	ScreenGuidebook.addGuidebookModule(new ModuleAssemblyLine());
     }
 
-    @SubscribeEvent
-    public static void registerMenus(RegisterMenuScreensEvent event) {
-	event.register(AssemblyLineMenuTypes.CONTAINER_SORTERBELT.get(), ScreenSorterBelt::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_AUTOCRAFTER.get(), ScreenAutocrafter::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_BLOCKPLACER.get(), ScreenBlockPlacer::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_BLOCKBREAKER.get(), ScreenBlockBreaker::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_MOBGRINDER.get(), ScreenMobGrinder::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_RANCHER.get(), ScreenRancher::new);
-	event.register(AssemblyLineMenuTypes.CONTAINER_FARMER.get(), ScreenFarmer::new);
+    // MC 26.4: registration events for menu screens, particle providers and
+    // entity/BER renderers were removed;
+    // these deferred registers replace them and are bound to the mod bus from the
+    // AssemblyLine constructor.
+    private static final DependentDeferredRegister.MenuScreen MENUS = DependentDeferredRegister
+	    .createMenuScreens(AssemblyLine.ID);
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister
+	    .createEntityRenderers(AssemblyLine.ID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister
+	    .createBlockEntityRenderers(AssemblyLine.ID);
+
+    public static void registerClientRegistries(IEventBus bus) {
+	MENUS.register(bus);
+	ENTITY_RENDERERS.register(bus);
+	BLOCK_ENTITY_RENDERERS.register(bus);
+
+	registerScreens();
+	registerEntityRenderers();
+	registerBlockEntityRenderers();
+    }
+
+    private static void registerScreens() {
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_SORTERBELT, ScreenSorterBelt::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_AUTOCRAFTER, ScreenAutocrafter::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_BLOCKPLACER, ScreenBlockPlacer::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_BLOCKBREAKER, ScreenBlockBreaker::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_MOBGRINDER, ScreenMobGrinder::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_RANCHER, ScreenRancher::new);
+	MENUS.registerScreen(AssemblyLineMenuTypes.CONTAINER_FARMER, ScreenFarmer::new);
+    }
+
+    // Assembly Line has no custom entity renderers, only block-entity renderers.
+    private static void registerEntityRenderers() {
     }
 
     @SubscribeEvent
@@ -213,14 +238,13 @@ public class AssemblyLineClientRegister {
 		SimpleUnbakedStandaloneModel.simpleModelWrapper(AssemblyLine.rl("block/rancherright")));
     }
 
-    @SubscribeEvent
-    public static void registerEntities(EntityRenderersEvent.RegisterRenderers event) {
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_CRATE.get(), RenderCrate::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_BELT.get(), RenderConveyorBelt::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_BLOCKBREAKER.get(), RenderBlockBreaker::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_MOBGRINDER.get(), RenderMobGrinder::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_RANCHER.get(), RenderRancher::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_FARMER.get(), RenderFarmer::new);
-	event.registerBlockEntityRenderer(AssemblyLineTiles.TILE_SORTERBELT.get(), RenderSorterBelt::new);
+    private static void registerBlockEntityRenderers() {
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_CRATE, RenderCrate::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_BELT, RenderConveyorBelt::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_BLOCKBREAKER, RenderBlockBreaker::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_MOBGRINDER, RenderMobGrinder::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_RANCHER, RenderRancher::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_FARMER, RenderFarmer::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(AssemblyLineTiles.TILE_SORTERBELT, RenderSorterBelt::new);
     }
 }

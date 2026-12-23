@@ -59,8 +59,10 @@ public class ScreenFarmer extends GenericScreen<ContainerFarmer> {
 
     public ScreenFarmer(ContainerFarmer container, Inventory inv, Component titleIn) {
 	// MC 26.1: imageWidth/imageHeight are final in AbstractContainerScreen and the
-	// 3-arg super already initialises them to (176, 166); HEAD's `imageHeight += 58`
-	// becomes the 5-arg super call (176, 224). inventoryLabelY is derived in-ctor as
+	// 3-arg super already initialises them to (176, 166); HEAD's `imageHeight +=
+	// 58`
+	// becomes the 5-arg super call (176, 224). inventoryLabelY is derived in-ctor
+	// as
 	// imageHeight - 94 = 130, exactly HEAD's final value after its own += 58.
 	super(container, inv, titleIn, 176, 224);
 
